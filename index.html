@@ -1,8 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" class="sod-booting"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="sod-version" content="1.8.4">
+<meta name="sod-version" content="1.8.8">
 <title>Sod League</title>
+<meta name="description" content="Rocket-powered car soccer and 50v50 team deathmatch. Play with bots or with friends in Sod League.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sod League">
+<meta property="og:title" content="Sod League">
+<meta property="og:description" content="Rocket-powered car soccer and 50v50 team deathmatch. Play with bots or with friends in Sod League.">
+<meta property="og:url" content="https://pollinateddevelopment.github.io/SodLeague/">
+<meta property="og:image" content="https://pollinateddevelopment.github.io/SodLeague/assets/logo.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <meta name="theme-color" content="#0a1120">
 <meta name="mobile-web-app-capable" content="yes">
@@ -528,23 +536,51 @@ body.touch-device #mobileControls.active{display:block}
 }
 
 /* ===== Simple touch controls: one stick drives and steers, two round buttons act. ===== */
-/* Sized from the shorter screen edge, so the pad and buttons always fit and never overlap. */
+/* Sized from the shorter screen edge so the pad and buttons always fit and never
+   overlap. The stick sits in a padded hit zone (thumbs often land just outside the
+   ring); the action buttons are round, show their charge and settle on press. */
 html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-body.touch-device{--mcs:clamp(104px,min(32vw,30vh),168px);--mcb:clamp(66px,min(20vw,19vh),104px);--mcpad:max(12px,env(safe-area-inset-bottom,0px));--mpside:max(12px,env(safe-area-inset-left,0px));--mpright:max(12px,env(safe-area-inset-right,0px))}
+body.touch-device{--mcs:clamp(104px,min(31vw,30vh),168px);--mcb:clamp(62px,min(19vw,19vh),102px);--mcpad:max(18px,env(safe-area-inset-bottom,0px));--mpside:max(18px,env(safe-area-inset-left,0px));--mpright:max(14px,env(safe-area-inset-right,0px));--mchit:18px}
 #mobileControls button{pointer-events:auto}
-#mobileControls .stick-wrap{bottom:calc(var(--mcpad) + 4px);left:var(--mpside);width:var(--mcs);height:var(--mcs)}
+/* --- analog stick --- */
+#mobileControls .stick-wrap{bottom:calc(var(--mcpad) - var(--mchit));left:calc(var(--mpside) - var(--mchit));width:calc(var(--mcs) + var(--mchit)*2);height:calc(var(--mcs) + var(--mchit)*2)}
 #mobileControls .stick-wrap small{display:none}
-#mobileControls #stickBase{border-color:#ffffff4d;background:radial-gradient(circle at 50% 42%,#ffffff16,#08101f99)}
-#mobileControls #stickNub{width:44%;height:44%;left:28%;top:28%;background:linear-gradient(150deg,#eaf5ff,#3d8de2)}
-#mobileControls .touch-actions{display:flex;flex-direction:row;align-items:flex-end;gap:clamp(8px,2.4vw,16px);grid-template-columns:none;grid-template-rows:none;right:var(--mpright);bottom:var(--mcpad)}
-#mobileControls .touch-actions .touch-boost{grid-column:auto;grid-row:auto;width:var(--mcb);height:var(--mcb);border-radius:50%;margin-bottom:calc(var(--mcb)*.55);font-size:clamp(10px,2.4vw,12px);background:#e97820e0}
-#mobileControls .touch-actions .touch-jump{grid-column:auto;grid-row:auto;width:calc(var(--mcb)*1.16);height:calc(var(--mcb)*1.16);border-radius:50%;font-size:clamp(11px,2.8vw,14px);background:#2878d4e8}
-#mobileControls .touch-cam{position:absolute;right:var(--mpright);bottom:calc(var(--mcpad) + var(--mcb)*1.16 + 10px);top:auto;width:64px;height:30px;border-radius:9px;font-size:9px;letter-spacing:.1em;background:#101c35d4}
-#mobileControls .touch-actions button:active,#mobileControls .touch-actions button.down,#mobileControls .touch-cam.down{filter:brightness(1.3);transform:scale(.94)}
-body.touch-device #bx{left:calc(var(--mpside) + 4px);bottom:calc(var(--mcpad) + var(--mcs) + 8px);top:auto;width:calc(var(--mcs)*.8);height:14px;border-radius:7px}
+#mobileControls #stickBase{width:var(--mcs);height:var(--mcs);border-color:#ffffff3d;background:radial-gradient(circle at 50% 36%,#ffffff1c,#050b18c4 72%);box-shadow:0 10px 30px #000000a6,inset 0 0 0 1px #ffffff0d,inset 0 9px 26px #00000080;transition:border-color .18s ease,box-shadow .18s ease}
+#mobileControls #stickBase::after{inset:25%;border-color:#ffffff2b}
+#mobileControls .stick-wrap.on #stickBase{border-color:#7fc4ffa8;box-shadow:0 10px 34px #000000b8,0 0 0 3px #2f8cff2e,inset 0 9px 26px #00000080}
+#mobileControls #stickNub{width:46%;height:46%;left:27%;top:27%;background:radial-gradient(circle at 36% 28%,#f6fbff,#a8d5ff 32%,#2f83e4 76%,#1b58a4);border:2px solid #ffffffd9;box-shadow:0 6px 18px #000000a6,inset 0 -6px 14px #0b2c5a80;transition:transform .18s cubic-bezier(.2,.9,.25,1.08),box-shadow .16s ease;will-change:transform}
+#mobileControls .stick-wrap.on #stickNub{transition:transform .045s linear;box-shadow:0 6px 22px #000000b3,0 0 24px #46a2ff85,inset 0 -6px 14px #0b2c5a80}
+/* --- round action buttons --- */
+#mobileControls .touch-actions{display:flex;flex-direction:row;align-items:flex-end;gap:clamp(8px,2.4vw,16px);grid-template-columns:none;grid-template-rows:none;right:var(--mpright);bottom:calc(var(--mcpad) - 6px)}
+#mobileControls .touch-actions button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border-radius:50%;font-weight:900;font-size:clamp(9.5px,2.4vw,12px);line-height:1;font-family:system-ui,sans-serif;letter-spacing:.1em;transition:transform .07s ease-out,filter .12s ease,box-shadow .12s ease}
+#mobileControls .touch-actions button i{font-style:normal;font-size:clamp(15px,4vw,20px);line-height:1;opacity:.92}
+#mobileControls .touch-actions .touch-boost{width:var(--mcb);height:var(--mcb);margin-bottom:calc(var(--mcb)*.62);background:linear-gradient(160deg,#ffa951,#e4650f 58%,#ac4304);border:1px solid #ffd9ad8c;box-shadow:0 9px 24px #000000a6,inset 0 2px 0 #ffffff59,inset 0 -9px 18px #7a2b0099}
+#mobileControls .touch-actions .touch-jump{width:calc(var(--mcb)*1.2);height:calc(var(--mcb)*1.2);background:linear-gradient(160deg,#74baff,#2277d8 56%,#12509b);border:1px solid #d3e8ff99;box-shadow:0 10px 28px #000000b3,inset 0 2px 0 #ffffff66,inset 0 -10px 20px #082f6680}
+#mobileControls .touch-boost::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#ffd24a calc(var(--bo,1)*360deg),#ffffff1a 0);-webkit-mask:radial-gradient(circle,#0000 0 63%,#000 64%);mask:radial-gradient(circle,#0000 0 63%,#000 64%);opacity:.85;pointer-events:none;transition:opacity .2s}
+#mobileControls .touch-boost.empty::before{opacity:.18}
+#mobileControls .touch-boost.empty{filter:saturate(.4) brightness(.78)}
+#mobileControls .touch-actions button.down{transform:scale(.925) translateY(2px);filter:brightness(1.16)}
+#mobileControls .touch-boost.down{box-shadow:0 0 0 5px #ff9b3d33,0 8px 20px #000000a6,inset 0 2px 0 #ffffff59}
+#mobileControls .touch-jump.down{box-shadow:0 0 0 5px #4aa2ff38,0 8px 20px #000000a6,inset 0 2px 0 #ffffff66}
+/* --- camera pill --- */
+#mobileControls .touch-cam{position:absolute;right:var(--mpright);top:auto;bottom:calc(var(--mcpad) + var(--mcb)*1.2 + 14px);width:auto;min-width:74px;height:32px;padding:0 13px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:9.5px;line-height:1;font-family:system-ui,sans-serif;letter-spacing:.14em;color:#cfe3ff;background:#0b1628d9;border:1px solid #ffffff2e;box-shadow:0 6px 18px #00000080;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .08s ease-out,background .16s ease,border-color .16s ease,color .16s ease}
+#mobileControls .touch-cam.ball{background:#1d4f8ce8;border-color:#8fc4ffb3;color:#fff;box-shadow:0 6px 18px #00000080,0 0 20px #2f8cff59}
+#mobileControls .touch-cam.down{transform:scale(.94)}
+body.touch-device #bx{left:calc(var(--mpside) + 2px);bottom:calc(var(--mcpad) + var(--mcs) + 12px);top:auto;width:calc(var(--mcs)*.78);height:14px;border-radius:7px}
 body.touch-device #bn{font:italic 800 10px/14px system-ui,sans-serif}
 body.touch-device #pmBtn{width:52px;height:52px;border-radius:14px;font-size:20px}
-@media (orientation:landscape) and (max-height:520px){body.touch-device{--mcs:clamp(96px,min(26vw,30vh),128px);--mcb:clamp(60px,min(16vw,20vh),86px)}#mobileControls .touch-cam{width:58px;height:26px;font-size:8px}}
+/* --- left-handed mirror --- */
+body.touch-left #mobileControls .stick-wrap{left:auto;right:calc(var(--mpright) - var(--mchit))}
+body.touch-left #mobileControls .touch-actions{right:auto;left:calc(var(--mpside) - 6px)}
+body.touch-left #mobileControls .touch-cam{right:auto;left:var(--mpside)}
+body.touch-left #bx{left:auto;right:calc(var(--mpright) + 2px)}
+/* --- short landscape phones --- */
+@media (orientation:landscape) and (max-height:560px){
+ body.touch-device{--mcs:clamp(88px,min(23vw,30vh),126px);--mcb:clamp(56px,min(15vw,20vh),84px);--mcpad:max(14px,env(safe-area-inset-bottom,0px));--mchit:14px}
+ #mobileControls .touch-cam{min-width:66px;height:28px;font-size:8.5px;bottom:calc(var(--mcpad) + var(--mcb)*1.2 + 10px)}
+ #mobileControls .touch-actions button i{font-size:clamp(13px,3.4vw,17px)}
+}
+@media (max-width:360px) and (orientation:portrait){body.touch-device{--mcs:clamp(96px,min(30vw,28vh),140px);--mcb:clamp(58px,min(18vw,17vh),90px)}}
 .pz-info{margin:2px 0 12px;color:#9fbcd8;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 /* Music switch art + panes */
 .nav-coco{width:44px;height:44px;flex:0 0 auto;border-radius:10px;object-fit:cover;object-position:50% 20%;background:#fff;border:1px solid #ffffff3d;box-shadow:0 4px 12px #0006}
@@ -1034,6 +1070,207 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
  .fr-acts{grid-column:1 / -1;justify-content:flex-start}
  #inviteToast{left:max(12px,3vw);right:max(12px,3vw);max-width:none;bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
 }
+/* ==========================================================================
+   UNIFIED LEAGUE SKIN
+   The menu above is the reference: charcoal glass panels with pale hairlines,
+   an angled (skip-corner) silhouette, italic 900 uppercase labels, #8fc4ff
+   values, a thin blue accent edge and one pale gradient call-to-action.
+   HUD, dialogs, shop, pass, locker, friends and the account screen all adopt
+   that language here. Sizes and mobile rules above are left alone: this block
+   only changes shape, surface, type and colour, so nothing reflows.
+   ========================================================================== */
+
+/* --- panel surface, shared by every sheet and dialog --- */
+#navPanel .nav-panel-inner,#lockerPanel .feature-wrap,#passPanel .feature-wrap,
+#shopPanel .feature-wrap,#lob>div,#pz>div,#npz>div,#inviteToast,
+.fr-hero,.fr-discord,#login .lg-card{
+ background:linear-gradient(168deg,#151a22,#080a10 55%,#05070c);
+ border:1px solid rgba(150,180,225,.16);
+ border-radius:5px;
+ box-shadow:0 34px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.05);
+}
+#passPanel .feature-wrap{border-top:2px solid #ffd36a}
+#shopPanel .feature-wrap,#lockerPanel .feature-wrap{border-top:2px solid rgba(143,196,255,.5)}
+
+/* --- headline + kicker typography --- */
+.nav-panel-head h2,.feature-head h2,#lob h2,#pz h2,#npz h2,.bp-title h2,
+#login .lg-head h1,#login .lg-handle{
+ font-style:italic;font-weight:900;text-transform:uppercase;
+ letter-spacing:.025em;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.65);
+}
+.nav-kicker,.lg-kicker,.fr-kicker,.bp-season{
+ color:#79bcff;letter-spacing:.28em;font-weight:900;text-transform:uppercase;
+}
+.nav-panel-head,.feature-head{border-bottom:1px solid rgba(150,180,225,.18)}
+
+/* --- one angled button silhouette everywhere --- */
+.feature-wrap button,.nav-back,#lob button,.bp-actions button,
+.shop-buy,#inviteToast button,#login .lg-primary,#login .lg-second,
+.shop-tabs button,.fr-tabs button,.fr-ghost{
+ border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);
+ font-style:italic;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+ transition:filter .14s,transform .14s,color .14s;
+}
+/* primary: the pale menu CTA */
+.feature-wrap button,.nav-back,#lob button:not(.alt),#pz button:not(.alt),
+#npz button:not(.alt),.bp-actions button:not(.alt),.shop-buy,#itJoin,
+#login .lg-primary{
+ background:linear-gradient(100deg,#e2ecff,#b6d2ff 60%,#93b8f2);color:#08122b;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 5px 15px rgba(0,0,0,.4);
+}
+/* secondary: the dark menu bar */
+.feature-head button,#lob button.alt,#pz button.alt,#npz button.alt,
+.bp-actions button.alt,#itDismiss,#login .lg-second,.shop-tabs button,
+.fr-tabs button,.fr-ghost,.shop-buy:disabled{
+ background:rgba(9,13,24,.92);color:#dde6f6;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.feature-wrap button:hover,.nav-back:hover,#lob button:hover,#pz button:hover,
+#npz button:hover,.bp-actions button:hover,.shop-buy:hover:not(:disabled),
+#inviteToast button:hover,#login .lg-primary:hover{
+ filter:brightness(1.08);transform:translateX(4px);
+ background-image:linear-gradient(100deg,#cfe2ff,#8fc2ff);color:#08122b;
+}
+#lob button.alt:hover,#pz button.alt:hover,#npz button.alt:hover,
+.bp-actions button.alt:hover,.feature-head button:hover,#itDismiss:hover,
+#login .lg-second:hover{
+ background-image:linear-gradient(100deg,#1b2a42,#0d1420);color:#dde6f6;
+}
+#npz button.danger,#pz button.danger{
+ background:linear-gradient(100deg,#ffb3a6,#e0503e);color:#2a0a06;
+}
+.shop-tabs button.on,.fr-tabs button.on,.setup-opt.on{
+ background:linear-gradient(100deg,#dceaff,#a9caff 58%,#83b2f2);color:#071329;
+ border-color:#c6e1ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.setup-opt.on b,.setup-opt.on span{color:#174b80}
+
+/* --- cards and rows: flat charcoal, sharp, thin accent edge --- */
+.feature-card,.bp-tier,.pass-tier,.shop-card,.fr-row,.friend-row,.achievement,
+.career-reward,.career-summary>div,.career-track,.account-form,.account-status,
+.setup-opt,.hub-card,#lob .tc{
+ border-radius:2px;background:linear-gradient(145deg,#12171f,#080b11);
+ border:1px solid rgba(150,180,225,.14);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.feature-card,.hub-card,.shop-card,.achievement,.career-reward,.fr-row{
+ border-left:2px solid rgba(93,168,240,.8);
+}
+.pass-tier.unlocked,.bp-tier.unlocked,.shop-card.owned,.achievement.earned,
+.hub-card.gold{
+ background:linear-gradient(145deg,#241d10,#0d1119);
+ border-color:rgba(255,211,106,.35);border-left-color:rgba(255,211,106,.85);
+}
+.shop-balance,#login .lg-perks,#login .lg-acc,#login .lg-eye,#login .lg-plus,
+#lob .tc,.bp-tierchip,.fr-party{
+ border-radius:2px;
+}
+.shop-balance{border:1px solid rgba(255,211,106,.35);background:linear-gradient(145deg,#241d10,#0d1119)}
+
+/* --- inputs: dark field, blue edge, no rounding --- */
+#lob input,#lob select,#login .lg-input,.fr-search input,.fr-dc-row input,
+.friend-search input,.account-form input,.bio-box textarea{
+ border-radius:2px;border:1px solid #526783;border-left:3px solid #79bcff;
+ background:#080d16;box-shadow:none;
+}
+#lob input::placeholder,#login .lg-input::placeholder{color:#6f83a3;letter-spacing:.06em}
+
+/* --- avatars read as menu tiles --- */
+.av,.hub-ico,.fr-av,.pfp-wrap,#login .lg-avatar{border-radius:3px}
+.prof{border-radius:3px;background:linear-gradient(145deg,#151a22,#080a10);border:1px solid rgba(150,180,225,.18)}
+
+/* --- match HUD: the same skewed menu bars --- */
+#hud>div:not(#ctrlHint){position:relative;background:none;border:0;box-shadow:none}
+#hud>div:not(#ctrlHint)::before{
+ content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-16deg);
+ border-radius:2px;border:1px solid rgba(150,180,225,.18);
+ background:rgba(9,13,24,.88);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--t,transparent),0 10px 28px rgba(0,0,0,.45);
+}
+#hud em{color:#8fc4ff;opacity:.85;font-weight:900;letter-spacing:.28em}
+#hud .sc{border-bottom:0}
+#bx{
+ transform:skewX(-16deg);border-radius:2px;background:rgba(9,13,24,.88);
+ border:1px solid rgba(150,180,225,.18);box-shadow:0 8px 22px rgba(0,0,0,.4);
+}
+#bf{background:linear-gradient(90deg,#ff8a1f,#ffd24a)}
+#bx.low #bf{background:linear-gradient(90deg,#e03030,#ff7a3c)}
+#bn{transform:skewX(16deg);font-style:italic;font-weight:900;letter-spacing:.06em}
+#pmBtn{
+ clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);border-radius:0;border:0;
+ background:rgba(9,13,24,.9);box-shadow:inset 0 0 0 1px rgba(150,180,225,.25);
+ font-style:italic;
+}
+#hud>div#ctrlHint span{
+ border-radius:2px;border:1px solid rgba(150,180,225,.2);border-left:2px solid #79bcff;
+ background:rgba(9,13,24,.88);color:#dde6f6;
+ font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+}
+#hud>div#ctrlHint b{border-radius:1px;background:#e2ecff;color:#08122b}
+
+/* --- progress + badges --- */
+.progress-rail{border-radius:1px;background:#03070e;border:1px solid rgba(150,180,225,.18)}
+.progress-rail i{background:linear-gradient(90deg,#2f8cff,#8fc4ff 55%,#ffb066);box-shadow:none}
+#inviteToast span{color:#79bcff;letter-spacing:.28em}
+
+/* --- account screen joins the same family --- */
+#login .lg-head{background:linear-gradient(90deg,rgba(38,48,66,.95),rgba(16,20,28,.55));border-bottom:1px solid rgba(150,180,225,.16)}
+#login .lg-back{border-radius:2px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);border:0;background:rgba(9,13,24,.9);box-shadow:inset 0 0 0 1px rgba(150,180,225,.24);font-style:italic;font-weight:900}
+#login .lg-character p{border-radius:2px;border-left:2px solid #79bcff;background:rgba(9,13,24,.88);color:#8fc4ff;letter-spacing:.26em;font-weight:900}
+#login .lg-bar{border-radius:2px}
+#login .lg-bar i{background:linear-gradient(90deg,#2f8cff,#8fc4ff 60%,#ffb066)}
+#login .lg-accounts{gap:9px}
+
+/* --- league pass header reads like the news bar --- */
+.bp-top{background:linear-gradient(90deg,rgba(38,48,66,.9),rgba(16,20,28,.5));border-bottom:1px solid rgba(150,180,225,.16)}
+.bp-tier.current{border-color:#8ff0ff;box-shadow:0 0 0 1px rgba(143,240,255,.3),0 0 24px rgba(90,220,255,.18)}
+/* ===== Sod League · draft day account flow & account theme ===== */
+#login .lg-glow{position:absolute;left:50%;top:50%;width:min(86vw,720px);height:min(86vw,720px);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(47,140,255,.22),rgba(143,196,255,.08) 44%,transparent 68%);opacity:.25;filter:blur(4px);will-change:opacity}
+#login .lg-card{max-height:calc(100dvh - 34px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2f8cff transparent}
+#login .lg-card::-webkit-scrollbar{width:6px}
+#login .lg-card::-webkit-scrollbar-thumb{background:#2b4a76;border-radius:99px}
+#login .lg-body,#login .lg-account{padding-bottom:30px}
+#login .lg-steps{display:flex;gap:6px;padding:10px 22px 0;background:linear-gradient(180deg,rgba(9,13,24,.65),transparent)}
+#login .lg-step{flex:1;display:flex;align-items:center;gap:6px;padding-bottom:8px;border-bottom:2px solid rgba(150,180,225,.14);font:800 8px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#6d7f99}
+#login .lg-step b{display:grid;place-items:center;flex:0 0 auto;width:16px;height:16px;border:1px solid rgba(150,180,225,.3);border-radius:50%;font:900 8px/1 system-ui;color:#8ea3c2}
+#login .lg-step.on{color:#dceaff;border-bottom-color:#79bcff}
+#login .lg-step.on b{background:#79bcff;border-color:#79bcff;color:#06101f;box-shadow:0 0 12px rgba(121,188,255,.55)}
+#login .lg-step.done{color:#8fc4ff;border-bottom-color:rgba(121,188,255,.5)}
+#login .lg-step.done b{border-color:#79bcff;color:#79bcff}
+#login .lg-sods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#login .lg-sod{position:relative;display:grid;justify-items:center;gap:5px;padding:9px 5px 8px;border:1px solid rgba(150,180,225,.18);border-radius:4px;background:linear-gradient(168deg,#16223a,#0a1120);color:#cdd9ea;cursor:pointer;box-shadow:0 3px 0 rgba(3,6,14,.7);transition:transform .12s,border-color .12s,background .12s}
+#login .lg-sod:hover:not(:disabled){transform:translateY(-2px);border-color:#79bcff}
+#login .lg-sod canvas{width:52px;height:52px;image-rendering:pixelated}
+#login .lg-sod b{font:800 9px/1.1 system-ui;letter-spacing:.03em;text-align:center;color:#dfe9fb}
+#login .lg-sod em{font:900 7px/1 system-ui;letter-spacing:.14em;color:#7c8da6;font-style:normal}
+#login .lg-sod.on{border-color:#ffcf6a;background:linear-gradient(168deg,#2b2415,#0f1219);box-shadow:0 0 0 1px rgba(255,207,106,.4),0 0 20px rgba(255,160,60,.25),0 3px 0 rgba(3,6,14,.7)}
+#login .lg-sod:disabled{opacity:.42;cursor:default;filter:grayscale(.7)}
+#login .lg-contract{position:relative;border:1px solid rgba(255,207,106,.34);border-radius:4px;padding:13px 14px 11px;background:linear-gradient(160deg,rgba(43,36,21,.85),rgba(10,13,20,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#login .lg-contract-tag{display:block;margin-bottom:9px;font:800 8px/1 system-ui;letter-spacing:.26em;color:#ffcf6a}
+#login .lg-contract-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,207,106,.16)}
+#login .lg-contract-row:last-of-type{border-bottom:0}
+#login .lg-contract-word{font:800 8px/1 system-ui;letter-spacing:.18em;color:#93a4bd}
+#login .lg-contract-row b{font:italic 900 14px/1.15 system-ui;color:#fff;text-align:right;word-break:break-word}
+#login .lg-contract-sign{margin-top:8px;font:700 7.5px/1 system-ui;letter-spacing:.16em;color:#7d8ea6}
+#login .lg-dc{display:grid;gap:5px;padding:11px 12px;border:1px solid rgba(88,101,255,.4);border-radius:4px;background:linear-gradient(130deg,rgba(23,28,56,.92),rgba(8,11,22,.94))}
+#login .lg-dc-kicker{font:900 7.5px/1 system-ui;letter-spacing:.22em;color:#a9b6ff}
+#login .lg-dc strong{font:italic 800 13px/1.2 system-ui;color:#eef2ff}
+#login .lg-dc p{margin:0;font:600 11px/1.45 system-ui;color:#9aa8cc}
+#login .lg-dc-link{justify-self:start;margin-top:3px;padding:7px 11px;border:1px solid rgba(88,101,255,.55);border-radius:2px;background:rgba(88,101,255,.18);color:#dfe4ff;font:900 9px/1 system-ui;letter-spacing:.14em;text-decoration:none;cursor:pointer}
+#login .lg-dc-link:hover{background:rgba(88,101,255,.34);border-color:#8b95ff}
+#login .lg-dc-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(88,101,255,.26);border-radius:3px;background:rgba(88,101,255,.07)}
+#login .lg-dc-strip span{font:900 7.5px/1 system-ui;letter-spacing:.2em;color:#a9b6ff}
+#login .lg-dc-strip small{font:600 9.5px/1.35 system-ui;color:#93a1c7;text-align:right}
+#login .lg-dc-cta{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:1px solid rgba(88,101,255,.42);border-radius:2px;background:linear-gradient(120deg,rgba(88,101,255,.26),rgba(30,34,70,.7));color:#e6e9ff;font:italic 900 11px/1 system-ui;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#login .lg-dc-cta:hover{background:linear-gradient(120deg,rgba(88,101,255,.42),rgba(40,46,92,.8))}
+#login .lg-beat{position:absolute;left:0;right:0;bottom:0;height:18px;display:flex;align-items:flex-end;gap:2px;padding:0 14px 3px;pointer-events:none;z-index:2}
+#login .lg-beat i{flex:1;height:100%;transform:scaleY(.16);transform-origin:bottom;border-radius:1px;background:linear-gradient(180deg,#8fc4ff,#2f8cff);opacity:.5}
+#login .lg-beat .lg-np{position:absolute;right:16px;bottom:20px;font:800 7px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:#7186a4}
+#login .lg-step-in{animation:lgStepIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgStepIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:420px){#login .lg-beat .lg-np{display:none}#login .lg-sods{gap:6px}#login .lg-sod canvas{width:44px;height:44px}}
+@media(max-height:560px){#login .lg-beat .lg-np{display:none}#login .lg-steps{padding:7px 16px 0}}
+@media(prefers-reduced-motion:reduce){#login .lg-beat i{transform:scaleY(.3)!important}}
 </style></head><body>
 <div id="hud">
   <div class="sc" style="--t:var(--bl)"><em>BLUE</em><b id="sb">0</b></div>
@@ -1085,12 +1322,12 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 <div id="l1" style="display:none"><p id="lcode"></p><select id="lm" aria-label="Game mode"><option value="1">1v1 \u00b7 Compact</option><option value="2">2v2 Skirmish \u00b7 Compact</option><option value="3">3v3 \u00b7 Medium</option><option value="4">4v4 \u00b7 Large</option><option value="50">50v50 Deathmatch \u00b7 Huge</option></select><select id="lmap" aria-label="Arena style"></select><div id="lt"><div class="tc b"><b>BLUE</b><div id="t0"></div><button id="j0" class="alt">Join Blue</button></div><div class="tc o"><b>ORANGE</b><div id="t1"></div><button id="j1" class="alt">Join Orange</button></div></div><p id="lp"></p><button id="lr">Ready</button><button id="linvite">Invite friends</button><button id="lk" class="alt">Copy invite link</button></div><p id="le"></p><button id="lobMusic" class="alt">Music: on</button><button id="lx" class="alt">Back</button></div></div>
 
 <div id="mobileControls" aria-label="Touch driving controls">
- <div class="stick-wrap"><div id="stickBase"><div id="stickNub"></div></div></div>
+ <div class="stick-wrap"><div id="stickBase" role="slider" aria-label="Drive and steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="stickNub"></div></div></div>
  <div class="touch-actions">
-  <button data-key="ShiftLeft" class="touch-boost">BOOST</button>
-  <button data-action="jump" class="touch-jump">JUMP</button>
+  <button type="button" data-key="ShiftLeft" class="touch-boost" aria-label="Hold to boost"><i>&#187;</i><span>BOOST</span></button>
+  <button type="button" data-action="jump" class="touch-jump" aria-label="Jump, tap again in the air to flip"><i>&#8593;</i><span>JUMP</span></button>
  </div>
- <button data-action="cam" class="touch-cam">CAM</button>
+ <button type="button" data-action="cam" class="touch-cam" aria-label="Toggle ball camera" aria-pressed="false"><span>CAR</span></button>
 </div>
 <div id="lockerPanel"><div class="feature-wrap"><div class="feature-head"><h2>🔧 THE LOCKER</h2><button id="lockerClose">CLOSE ✕</button></div><p class="feature-muted">Build your own look. Your selections save automatically.</p><div class="feature-grid"><div class="feature-card"><strong>Base Sod</strong><p id="lockerSodName">Classic</p><div class="feature-actions"><button id="sodPrev">◀</button><button id="sodNext">▶</button></div></div><div class="feature-card"><strong>Hat</strong><p id="lockerHatName">None</p><div class="feature-actions"><button id="hatPrev">◀</button><button id="hatNext">▶</button></div></div><div class="feature-card"><strong>Car Model</strong><p id="lockerCarName">Street Racer</p><div class="feature-actions"><button id="carPrev">◀</button><button id="carNext">▶</button></div></div><div class="feature-card"><strong>Car Decal</strong><p id="lockerDecalName">Classic Stripe</p><div class="feature-actions"><button id="decalPrev">◀</button><button id="decalNext">▶</button></div></div></div><p id="lockerNotice" class="feature-muted">Some cosmetics unlock through the League Pass.</p><button id="lockerPass">VIEW LEAGUE PASS</button></div></div>
 <div id="passPanel"><div class="feature-wrap bp-wrap">
@@ -1114,6 +1351,7 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 <div id="pz"><div><h2>Paused</h2><p id="pzInfo" class="pz-info"></p><button id="rs">Resume</button><button id="pzMusic" class="alt">Music: on</button><button id="rt">Restart match</button><button id="mm">Main menu</button></div></div>
 <div id="login" role="dialog" aria-label="Sod League account">
  <div class="lg-tint" aria-hidden="true"></div>
+ <div class="lg-glow" id="lgGlow" aria-hidden="true"></div>
  <button class="lg-back" id="lgBack" aria-label="Back">&#8592;</button>
  <div class="lg-stage">
   <div class="lg-character"><canvas id="lgSod" width="512" height="700"></canvas><p id="lgSodName">Classic</p></div>
@@ -1959,7 +2197,7 @@ addEventListener('keydown',e=>{
  if(lob.classList.contains('on'))return;
  if(e.repeat){K[e.code]=1}else K[e.code]=1;
  if(e.code=='Space'&&!e.repeat)jr=1;
- if(e.code=='KeyC'&&!e.repeat){ballCam=!ballCam;flash(ballCam?'BALL CAM':'CAR CAM',.8);$('cm').querySelector('b').textContent=ballCam?'Ball cam':'Car cam';sv()}
+ if(e.code=='KeyC'&&!e.repeat)toggleCam();
  if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat&&(st=='play'||st=='goal'||st=='kickoff')&&!net)pause(!pz);
  if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat&&net==1&&(st=='play'||st=='goal'||st=='kickoff'))netPause(!npzOpen);
  if((st=='menu'||st=='end')&&(e.code=='Space'||e.code=='Enter')&&!e.repeat&&!lob.classList.contains('on')&&!loginOpen())net==1?toLobby():!net&&start();
@@ -1969,28 +2207,68 @@ addEventListener('keyup',e=>{K[e.code]=0});
 // Touch stick axes live beside the keyboard keys so releasing one input never
 // cancels the other (holding BRAKE while steering used to leave KeyS stuck).
 const stickAxis={x:0,y:0,on:false};
+// Analog steering: a dead zone kills thumb jitter, then a shaped curve gives fine
+// control near the centre and full lock at the rim. Keyboard stays digital.
+const MC_DEAD=.13;
+const axisCurve=(v,floor)=>{const m=Math.min(1,(Math.abs(v)-MC_DEAD)/(1-MC_DEAD));return m<=0?0:Math.sign(v)*(floor+(1-floor)*Math.pow(m,.9))};
+let hapticsOn=true,touchLeft=false,touchTipSeen=false,controlsTipTimer=null;
+function vib(ms){if(!hapticsOn||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(_){}}
+function applyTouchPrefs(){document.body.classList.toggle('touch-left',!!touchLeft)}
 const pin=()=>{const j=jr||pad.jump;jr=0;pad.jump=0;if(npzOpen)return{th:0,st:0,bo:false,j:0};
  const pa=pad.active?pad:{ax:0,ay:0,boost:false};
- const tf=(stickAxis.on&&stickAxis.y<-.22)||pa.ay<-.26,tb=(stickAxis.on&&stickAxis.y>.22)||pa.ay>.26,tl=(stickAxis.on&&stickAxis.x<-.18)||pa.ax<-.2,tr=(stickAxis.on&&stickAxis.x>.18)||pa.ax>.2;
- return{th:(K.KeyW||K.ArrowUp||tf?1:0)-(K.KeyS||K.ArrowDown||tb?1:0),st:(K.KeyD||K.ArrowRight||tr?1:0)-(K.KeyA||K.ArrowLeft||tl?1:0),bo:!!(K.ShiftLeft||K.ShiftRight||pa.boost),j}};
+ const padTh=Math.abs(pa.ay)>.2?-clamp(pa.ay,-1,1):0,padSt=Math.abs(pa.ax)>.2?clamp(pa.ax,-1,1):0,stickTh=stickAxis.on?-axisCurve(stickAxis.y,.3):0,stickSt=stickAxis.on?axisCurve(stickAxis.x,0):0;
+ return{th:clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+(stickAxis.on?stickTh:padTh),-1,1),st:clamp((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+(stickAxis.on?stickSt:padSt),-1,1),bo:!!(K.ShiftLeft||K.ShiftRight||pa.boost),j}};
 // Detect an actual touch/coarse-pointer device; desktop users keep keyboard controls only.
 if(touchDevice())document.body.classList.add('touch-device');
+const camBtn=mobileControls.querySelector('.touch-cam'),boostBtn=mobileControls.querySelector('.touch-boost');
+function syncCamUI(){
+ const cm=$('cm');if(cm){const b=cm.querySelector('b');if(b)b.textContent=ballCam?'Ball cam':'Car cam'}
+ if(camBtn){camBtn.classList.toggle('ball',!!ballCam);camBtn.setAttribute('aria-pressed',ballCam?'true':'false');const l=camBtn.querySelector('span');if(l)l.textContent=ballCam?'BALL':'CAR'}
+}
+function toggleCam(){ballCam=!ballCam;flash(ballCam?'BALL CAM':'CAR CAM',.8);syncCamUI();sv()}
+function showControlTip(){
+ if(!touchDevice())return;const el=$('ctrlHint');if(!el)return;
+ el.innerHTML=ctrlHintHTML();el.classList.add('on');
+ if(controlsTipTimer)clearTimeout(controlsTipTimer);
+ controlsTipTimer=setTimeout(()=>{controlsTipTimer=null;el.classList.remove('on');try{renderCtrlHint()}catch(_){}},7000);
+}
+function releaseTouchInputs(){
+ Object.keys(K).forEach(k=>K[k]=0);jr=0;pad.jump=0;
+ mobileControls.querySelectorAll('button.down').forEach(b=>b.classList.remove('down'));
+ stickEnd();
+ if(controlsTipTimer){clearTimeout(controlsTipTimer);controlsTipTimer=null;const el=$('ctrlHint');if(el)el.classList.remove('on')}
+}
 function refreshMobileControls(){
  const active=touchDevice()&&['play','kickoff','goal'].includes(st)&&!pz&&!npzOpen;
+ const was=mobileControls.classList.contains('active');
  mobileControls.classList.toggle('active',active);
+ if(active&&!was){syncCamUI();if(!touchTipSeen){touchTipSeen=true;try{sv()}catch(_){}showControlTip()}}
 }
 mobileControls.querySelectorAll('button').forEach(btn=>{
  const key=btn.dataset.key,action=btn.dataset.action;
- const down=e=>{e.preventDefault();btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}if(key)K[key]=1;if(action==='jump')jr=1;if(action==='cam'){ballCam=!ballCam;flash(ballCam?'BALL CAM':'CAR CAM',.8);$('cm').querySelector('b').textContent=ballCam?'Ball cam':'Car cam';sv()}};
+ const down=e=>{if(e.pointerType==='mouse'&&e.button>0)return;e.preventDefault();btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}
+  if(key){K[key]=1;if(key==='ShiftLeft')vib(16)}
+  if(action==='jump'){jr=1;vib(14)}
+  if(action==='cam'){toggleCam();vib(10)}};
  const up=e=>{if(e)e.preventDefault();btn.classList.remove('down');if(key)K[key]=0};
  btn.addEventListener('pointerdown',down,{passive:false});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up,{passive:false}));
 });
-const stick=$('stickBase'),nub=$('stickNub');let stickPid=null;
-function stickMove(e){if(stickPid!==e.pointerId)return;const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,lim=r.width*.32,len=Math.hypot(dx,dy)||0,k=len>lim?lim/len:1,x=dx*k,y=dy*k;nub.style.transform=`translate(${x}px,${y}px)`;stickAxis.x=clamp(x/lim,-1,1);stickAxis.y=clamp(y/lim,-1,1);stickAxis.on=true;}
-function stickEnd(e){if(e&&stickPid!==e.pointerId)return;stickPid=null;stickAxis.x=0;stickAxis.y=0;stickAxis.on=false;nub.style.transform=''}
+const stick=$('stickBase'),nub=$('stickNub'),stickWrap=mobileControls.querySelector('.stick-wrap');let stickPid=null,stickTicked=false;
+function stickMove(e){
+ if(stickPid!==e.pointerId)return;
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,lim=Math.max(16,r.width*.34),len=Math.hypot(dx,dy)||0,k=len>lim?lim/len:1,x=dx*k,y=dy*k;
+ nub.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+ stickAxis.x=clamp(x/lim,-1,1);stickAxis.y=clamp(y/lim,-1,1);
+ if(!stickAxis.on){stickAxis.on=true;stickWrap.classList.add('on')}
+ if(!stickTicked&&len>r.width*.14){stickTicked=true;vib(6)}
+}
+function stickEnd(e){if(e&&stickPid!==e.pointerId)return;stickPid=null;stickTicked=false;stickAxis.x=0;stickAxis.y=0;stickAxis.on=false;stickWrap.classList.remove('on');nub.style.transform=''}
 mobileControls.addEventListener('contextmenu',e=>e.preventDefault());
 mobileControls.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPid=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});stick.addEventListener('pointermove',e=>{e.preventDefault();stickMove(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,stickEnd));
+stickWrap.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPid!==null)return;stickPid=e.pointerId;try{stickWrap.setPointerCapture(e.pointerId)}catch(_){}stickMove(e)});
+stickWrap.addEventListener('pointermove',e=>{if(stickPid!==null){e.preventDefault();stickMove(e)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickWrap.addEventListener(ev,stickEnd));
+addEventListener('orientationchange',()=>setTimeout(releaseTouchInputs,120));
 
 // ---------- gamepads: Xbox, PlayStation and Switch ----------
 const PAD_LAYOUT={
@@ -2005,7 +2283,7 @@ function padKind(id){const s=String(id||'').toLowerCase();
  if(/045e|xbox|xinput|microsoft/.test(s))return'xbox';return'generic'}
 function ctrlHintHTML(){
  if(pad.active){const g=PAD_LAYOUT[pad.kind].glyph;return [['JUMP',g.jump],['BOOST',g.boost],['CAM',g.cam],['PAUSE',g.pause]].map(([v,k])=>`<span><b>${k}</b>${v}</span>`).join('')}
- if(touchDevice())return '<span><b>STICK</b>DRIVE &amp; STEER</span><span><b>BOOST</b>HOLD \u00b7 <b>JUMP</b>TAP</span>';
+ if(touchDevice())return '<span><b>STICK</b>DRIVE &amp; STEER</span><span><b>BOOST</b>HOLD</span><span><b>JUMP</b>TAP \u00b7 AGAIN TO FLIP</span>';
  return [['W A S D','DRIVE'],['SPACE','JUMP'],['SHIFT','BOOST'],['C','CAM'],['ESC','PAUSE']].map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('');
 }
 function renderCtrlHint(){
@@ -2024,7 +2302,7 @@ function pollPad(){
  const jump=btn(L.jump),cam=btn(L.cam),pzBtn=btn(L.pause);
  pad.boost=btn(L.boost)||btn(7);pad.brake=btn(L.brake);
  if(jump&&!pad.on.jump)pad.jump=1;
- if(cam&&!pad.on.cam){ballCam=!ballCam;flash(ballCam?'BALL CAM':'CAR CAM',.8);const cm=$('cm');if(cm)cm.querySelector('b').textContent=ballCam?'Ball cam':'Car cam';sv()}
+ if(cam&&!pad.on.cam)toggleCam();
  if(pzBtn&&!pad.on.pause&&(st=='play'||st=='goal'||st=='kickoff')){if(net==1&&!npzOpen)netPause(true);else if(!net&&!pz)pause(true)}
  pad.on.jump=jump;pad.on.cam=cam;pad.on.pause=pzBtn;
 }
@@ -2049,7 +2327,15 @@ function controlsPanel(){
  const g=pad.active?PAD_LAYOUT[pad.kind].glyph:PAD_LAYOUT.generic.glyph;
  const name=pad.active?PAD_LAYOUT[pad.kind].label:'No controller detected';
  const row=(a,b)=>`<button class="nav-choice">${a}<span>${b}</span></button>`;
- openNavPanel('CONTROLS',`<p class="nav-note">Keyboard</p>${row('Drive / steer','W A S D or arrows')}${row('Jump / flip','SPACE')}${row('Boost','SHIFT')}${row('Ball cam','C')}${row('Pause','ESC')}<p class="nav-note">${name} · press a button to wake the pad</p>${row('Jump / flip',g.jump)}${row('Boost',g.boost)}${row('Ball cam',g.cam)}${row('Brake / reverse',g.brake)}${row('Pause',g.pause)}${row('Left stick','Drive and steer')}`);
+ const touch=touchDevice()?`<p class="nav-note">Touch</p>${row('Drive / steer','Left stick · analog')}${row('Jump / flip','JUMP, tap again in the air')}${row('Boost','Hold BOOST')}${row('Ball cam','CAM')}${row('Pause','Top-right button')}`:'';
+ openNavPanel('CONTROLS',`${touch}<p class="nav-note">Keyboard</p>${row('Drive / steer','W A S D or arrows')}${row('Jump / flip','SPACE')}${row('Boost','SHIFT')}${row('Ball cam','C')}${row('Pause','ESC')}<p class="nav-note">${name} · press a button to wake the pad</p>${row('Jump / flip',g.jump)}${row('Boost',g.boost)}${row('Ball cam',g.cam)}${row('Brake / reverse',g.brake)}${row('Pause',g.pause)}${row('Left stick','Drive and steer')}`);
+}
+function touchControlsPanel(){
+ const row=(id,label,val)=>`<button class="nav-choice" id="${id}">${label} <span>${val}</span></button>`;
+ openNavPanel('TOUCH CONTROLS',`${row('tpHand','LAYOUT',touchLeft?'LEFT-HANDED':'RIGHT-HANDED')}${row('tpHaptics','VIBRATION',hapticsOn?'ON':'OFF')}${row('tpTip','CONTROL TIPS','SHOW')}<p class="nav-note">The stick drives and steers, BOOST is held, JUMP is tapped — tap it again in the air to flip. Changes save automatically.</p>`);
+ const hand=$('tpHand');if(hand)hand.onclick=()=>{touchLeft=!touchLeft;applyTouchPrefs();sv();vib(12);touchControlsPanel()};
+ const hap=$('tpHaptics');if(hap)hap.onclick=()=>{hapticsOn=!hapticsOn;vib(16);sv();touchControlsPanel()};
+ const tip=$('tpTip');if(tip)tip.onclick=()=>{touchTipSeen=false;try{sv()}catch(_){};backToMainMenu()};
 }
 $('lobMusic').onclick=toggleMusic;$('pzMusic').onclick=toggleMusic;$('npzMusic').onclick=toggleMusic;
 syncMusicBtns();renderCtrlHint();
@@ -2513,7 +2799,7 @@ $('sl').onclick=()=>{const n=LS[(LS.findIndex(a=>a[0]==LEN)+1)%3];LEN=n[0];t=LEN
 $('sd').onclick=()=>{DF=(DF+1)%3;lb('sd',DS[DF])};
 $('cm').onclick=()=>{ballCam=!ballCam;lb('cm',ballCam?CS[0]:CS[1])};
 const APP_VERSION=(document.querySelector('meta[name="sod-version"]')||{}).content||'0.0.0',CAM_MIG=2;
-const sv=()=>{try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins})}catch(e){}};
+const sv=()=>{try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins,hx:hapticsOn?1:0,tl:touchLeft?1:0,tt:touchTipSeen?1:0})}catch(e){}};
 $('sn').onclick=()=>{muted=!muted;lb('sn',muted?'Off':'On');syncMusicBtns()};
 function arenaPanel(){
  openNavPanel('SELECT ARENA',MAP_THEMES.map((t,i)=>`<button class="nav-choice ${mapTheme===i?'active':''}" data-arena="${i}"><strong>${t.name}</strong><span>${t.sub}</span></button>`).join('')+'<p class="nav-note">Every arena plays the same size and rules — only the look changes. In multiplayer the party host picks the arena.</p>');
@@ -2527,7 +2813,7 @@ try{const o=JSON.parse(localStorage.sodl||'{}'),m=LS.find(a=>a[0]==o.l);
  if(m){LEN=m[0];t=LEN;lb('sl',m[1])}
  if(o.d>=0&&o.d<3){DF=o.d;lb('sd',DS[DF])}
  if(o.map>=0&&o.map<MAP_THEMES.length)mapTheme=o.map|0;
- if(o.cv===CAM_MIG&&typeof o.c=='boolean')ballCam=o.c;else ballCam=false;lb('cm',ballCam?CS[0]:CS[1])}catch(e){}
+ if(o.cv===CAM_MIG&&typeof o.c=='boolean')ballCam=o.c;else ballCam=false;lb('cm',ballCam?CS[0]:CS[1]);if(o.hx===0)hapticsOn=false;touchLeft=!!o.tl;touchTipSeen=!!o.tt;applyTouchPrefs()}catch(e){}
 sv();
 lb('sn',muted?'Off':'On');lb('tb',TNM[TEAM]);applyArenaSize(MODE);applyMapTheme(mapTheme);if($('lname'))$('lname').value=myName;setMenuCar();
 function saveProgress(){if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}sv();renderPass();}
@@ -2647,6 +2933,7 @@ cars.forEach(c=>{
  $('bf').style.width=cars[me].bo+'%';
  $('bn').textContent=Math.round(cars[me].bo);
  $('bx').classList.toggle('low',cars[me].bo<20);
+ if(boostBtn){boostBtn.style.setProperty('--bo',(cars[me].bo/100).toFixed(3));boostBtn.classList.toggle('empty',cars[me].bo<1)}
  document.body.classList.toggle('m',st=='menu'||st=='end');refreshMobileControls();
  if(st=='kickoff'){const n=Math.ceil(kc-.15);$('msg').textContent=n>0?n:'';if(n!=lastN){lastN=n;if(n>0)sfx('beep')}}
  CU.uT.value=ts/1000;CU.uC.value=Math.min(1,cheer);cheer=Math.max(0,cheer-dt*.35);R.render(S,C);
@@ -2722,15 +3009,46 @@ $('j0').onclick=()=>{if(ws)ws.send(JSON.stringify({t:'team',v:0}))};
 $('j1').onclick=()=>{if(ws)ws.send(JSON.stringify({t:'team',v:1}))};
 $('lk').onclick=()=>{const u=location.href.split(/[?#]/)[0]+'?room='+curCode;navigator.clipboard?navigator.clipboard.writeText(u).then(()=>lerr('Invite link copied.'),()=>lerr(u)):lerr(u)};
 $('lj').onkeydown=e=>{if(e.key=='Enter')$('lg').click()};
-addEventListener('blur',()=>{Object.keys(K).forEach(k=>K[k]=0);mobileControls.querySelectorAll('button').forEach(b=>b.classList.remove('down'));if(!net&&!pz&&(st=='play'||st=='goal'||st=='kickoff'))pause(1)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.keys(K).forEach(k=>K[k]=0);jr=0;mobileControls.querySelectorAll('button').forEach(b=>b.classList.remove('down'));if(!net&&!pz&&!npzOpen&&(st=='play'||st=='goal'||st=='kickoff'))pause(1)}});
+addEventListener('blur',()=>{releaseTouchInputs();if(!net&&!pz&&(st=='play'||st=='goal'||st=='kickoff'))pause(1)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseTouchInputs();if(!net&&!pz&&!npzOpen&&(st=='play'||st=='goal'||st=='kickoff'))pause(1)}});
 addEventListener('keydown',e=>{if(loginOpen()||lob.classList.contains('on'))return;if(e.code=='KeyM'&&document.activeElement!==$('lj'))$('sn').click();if(e.code=='KeyF'&&document.activeElement!==$('lj')){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}});
 {const sp=new URLSearchParams(location.search),j=sp.get('join')||sp.get('room'),dc=sp.get('discord');if(j)window.__sodRoom=j.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(dc)window.__sodDiscordCode=dc.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
 $('lx').onclick=()=>{leave();backToMainMenu()};
 
 // ---------- audio ----------
-const MUS={lobby:new Audio('audio/lobby.mp3'),match:new Audio('audio/Minion-March.mp3')};
+const MUS={lobby:new Audio('audio/lobby.mp3'),account:new Audio('audio/account.mp3'),match:new Audio('audio/Minion-March.mp3')};
 Object.values(MUS).forEach(a=>{a.loop=true;a.preload='auto';a.volume=0});
+// The account screen has its own theme: audio/account.mp3. If that file is not
+// in the repo the login screen quietly keeps the lobby track instead of silence.
+let loginTrackOk=true;
+MUS.account.addEventListener('error',()=>{loginTrackOk=false});
+// The account theme drives the page: bass energy moves the glow, the meters and
+// the sod's bounce. Falls back to a soft 108 BPM pulse if the audio cannot be tapped.
+let lgAnalyser=null,lgBins=null,lgPulse=0,lgAnalyserTried=false;
+function ensureLoginAnalyser(){
+ if(lgAnalyser||lgAnalyserTried)return;
+ const c=A();if(!c)return;
+ lgAnalyserTried=true;
+ try{
+  const src=c.createMediaElementSource(MUS.account),an=c.createAnalyser();
+  an.fftSize=128;an.smoothingTimeConstant=.72;
+  src.connect(an);an.connect(ag);
+  lgBins=new Uint8Array(an.frequencyBinCount);lgAnalyser=an;
+ }catch(e){lgAnalyser=null}
+}
+function loginBeat(){
+ const a=MUS.account;
+ if(!a||a.paused||a.currentTime<=0||muted||musicMuted)return 0;
+ ensureLoginAnalyser();
+ if(lgAnalyser&&lgBins){
+  lgAnalyser.getByteFrequencyData(lgBins);
+  let s=0;for(let i=0;i<lgBins.length;i++)s+=lgBins[i];
+  const e=s/lgBins.length/255;
+  if(e>.02)return Math.min(1,e*2.1);
+ }
+ const ph=(performance.now()/1000*1.8)%1;
+ return Math.pow(1-ph,3)*.55;
+}
 let au=null,ag=null,nb=null,unlocked=false,curM='lobby',eng=null;
 function A(){if(!au){try{au=new(window.AudioContext||window.webkitAudioContext)();ag=au.createGain();ag.gain.value=.85;ag.connect(au.destination);
  nb=au.createBuffer(1,au.sampleRate,au.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){au=null}}
@@ -2765,6 +3083,7 @@ function mkEng(){const c=A();if(!c||eng)return;
 function audioStep(dt){
  if(!unlocked)return;
  curM=(st=='menu'||st=='end')?'lobby':'match';
+   curM=(loginTrackOk&&loginOpen())?'account':curM;
    const mm=muted||musicMuted;
   for(const k in MUS){const a=MUS[k],tg=(mm||k!=curM)?0:(pz?.15:.45);
   a.volume=clamp(a.volume+clamp(tg-a.volume,-dt*1.1,dt*1.1),0,1);
@@ -3108,7 +3427,7 @@ async function renderDiscordRow(){
   $('frDcUnlink').onclick=async()=>{try{await api('/api/discord/unlink',{method:'POST',body:{}});flash('DISCORD UNLINKED',1.9,'#8ff0ff');renderDiscordRow()}catch(e){flash(e.message,2.2,'#ff5b5b')}};
   return;
  }
- el.innerHTML=`<div class="fr-dc-row"><span class="fr-dc-tag">DISCORD</span><a class="fr-ghost" id="frDcAdd" href="${DISCORD_INSTALL_URL}" target="_blank" rel="noopener">ADD BOT</a><button class="fr-ghost" id="frDcHow">HOW TO LINK</button></div><small>Tap <b>ADD BOT</b> (no server needed) — the bot DMs you a code the second you authorize. No DM? Message it <b>/link</b>.</small><div class="fr-dc-row"><input id="frDcCode" maxlength="8" placeholder="LINK CODE" autocomplete="off" spellcheck="false"><button class="fr-ghost" id="frDcSave">LINK</button></div>`;
+ el.innerHTML=`<div class="fr-dc-row"><span class="fr-dc-tag">DISCORD</span><a class="fr-ghost" id="frDcAdd" href="${DISCORD_INSTALL_URL}" target="_blank" rel="noopener">LINK DISCORD</a><button class="fr-ghost" id="frDcHow">HOW TO LINK</button></div><small>Tap <b>LINK DISCORD</b> (no server needed) — the bot DMs you a code the second you authorize. No DM? Message it <b>/link</b>.</small><div class="fr-dc-row"><input id="frDcCode" maxlength="8" placeholder="LINK CODE" autocomplete="off" spellcheck="false"><button class="fr-ghost" id="frDcSave">LINK</button></div>`;
  const save=async()=>{
   const code=String($('frDcCode').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<4)return flash('PASTE THE CODE FROM DISCORD',2,'#ffd36a');
@@ -3164,9 +3483,9 @@ $('navBack').onclick=backToMainMenu;$('lockerClose').onclick=backToMainMenu;$('p
 $('profileOpen').onclick=profilePanel;$('profileBadge').onclick=profilePanel;
 $('lockerPass').onclick=openPass;$('passToLocker').onclick=openLocker;
 $('ms').onclick=matchSetupPanel;
-$('settingsToggle').onclick=()=>openNavPanel('SETTINGS',`<button class="nav-choice" id="navTeam">TEAM <span>${TNM[TEAM]}</span></button><button class="nav-choice" id="navLength">MATCH LENGTH <span>${LS.find(a=>a[0]===LEN)?.[1]||'5 min'}</span></button><button class="nav-choice" id="navSkill">BOT SKILL <span>${DS[DF]}</span></button><button class="nav-choice" id="navCamera">CAMERA <span>${ballCam?'BALL CAM':'CAR CAM'}</span></button><button class="nav-choice" id="navSound">SOUND <span>${muted?'OFF':'ON'}</span></button><button class="nav-choice with-art" id="navMusic"><img class="nav-coco" src="assets/mama-coco.jpg" alt=""><span class="nav-lbl">Shut the fuck up music</span><span class="nav-state" data-music>ON</span></button><button class="nav-choice" id="navControls">CONTROLS <span>KEYBOARD + PAD</span></button><button class="nav-choice" id="navCode">REDEEM CODE <span>ENTER A CODE</span></button>`);
+$('settingsToggle').onclick=()=>openNavPanel('SETTINGS',`<button class="nav-choice" id="navTeam">TEAM <span>${TNM[TEAM]}</span></button><button class="nav-choice" id="navLength">MATCH LENGTH <span>${LS.find(a=>a[0]===LEN)?.[1]||'5 min'}</span></button><button class="nav-choice" id="navSkill">BOT SKILL <span>${DS[DF]}</span></button><button class="nav-choice" id="navCamera">CAMERA <span>${ballCam?'BALL CAM':'CAR CAM'}</span></button><button class="nav-choice" id="navSound">SOUND <span>${muted?'OFF':'ON'}</span></button><button class="nav-choice with-art" id="navMusic"><img class="nav-coco" src="assets/mama-coco.jpg" alt=""><span class="nav-lbl">Shut the fuck up music</span><span class="nav-state" data-music>ON</span></button><button class="nav-choice" id="navControls">CONTROLS <span>KEYBOARD + PAD</span></button><button class="nav-choice" id="navCode">REDEEM CODE <span>ENTER A CODE</span></button>${touchDevice()?`<button class="nav-choice" id="navTouchPad">TOUCH CONTROLS <span>${touchLeft?'LEFT-HANDED':'RIGHT-HANDED'}</span></button>`:''}`);
 // Rebind settings panel buttons after opening, without nested modal tricks.
-const oldOpenNavPanel=openNavPanel;openNavPanel=function(title,html){oldOpenNavPanel(title,html);if(title==='SETTINGS'){const binds=[['navTeam','tb'],['navLength','sl'],['navSkill','sd'],['navCamera','cm'],['navSound','sn']];binds.forEach(([a,b])=>{const el=$(a);if(el)el.onclick=()=>{ $(b).click();$('settingsToggle').onclick()}});const nm=$('navMusic');if(nm)nm.onclick=()=>toggleMusic();const nc=$('navControls');if(nc)nc.onclick=()=>controlsPanel();const rc=$('navCode');if(rc)rc.onclick=redeemPanel;syncMusicBtns()}};
+const oldOpenNavPanel=openNavPanel;openNavPanel=function(title,html){oldOpenNavPanel(title,html);if(title==='SETTINGS'){const binds=[['navTeam','tb'],['navLength','sl'],['navSkill','sd'],['navCamera','cm'],['navSound','sn']];binds.forEach(([a,b])=>{const el=$(a);if(el)el.onclick=()=>{ $(b).click();$('settingsToggle').onclick()}});const nm=$('navMusic');if(nm)nm.onclick=()=>toggleMusic();const nc=$('navControls');if(nc)nc.onclick=()=>controlsPanel();const rc=$('navCode');if(rc)rc.onclick=redeemPanel;const tp=$('navTouchPad');if(tp)tp.onclick=()=>touchControlsPanel();syncMusicBtns()}};
 $('on').onclick=()=>{if(net==1)return toLobby();lerr('');showSubView();$('navPanel').style.display='none';$('lob').classList.add('on');$s('l0',!ws);$s('l1',!!ws);renderLobby()};
 $('lx').onclick=()=>{leave();backToMainMenu()};
 $('tb').addEventListener('click',()=>{updateProfileBadge();saveCareerLocal()});
@@ -3205,7 +3524,7 @@ $('pmBtn').onclick=()=>{if(net==1)netPause(!npzOpen);else if(!net&&(st=='play'||
 const LS_ACCOUNTS='sodleague_accounts_v1',LS_REMEMBER='sodleague_remember',LS_CURRENT='sod_account_token';
 const PASS_TOKENS_PER_TIER=50,MEMBER_TOKEN_BONUS=1.25;
 const PERK_LIST=['Cloud save on every device','+25% League Tokens from the League Pass','150 bonus League Tokens every pass week','Friends, avatar, bio and achievements','Create and join multiplayer lobbies'];
-let lgView='login',lgError='',lgNotice='',lgShowPw=false,lgRemember=localStorage.getItem(LS_REMEMBER)!=='0',lgUser='';
+let lgView='login',lgError='',lgNotice='',lgShowPw=false,lgRemember=localStorage.getItem(LS_REMEMBER)!=='0',lgUser='',lgPass='',lgStep=1;
 let shopTab='sods';
 
 function playerName(){
@@ -3291,9 +3610,24 @@ function drawLoginSod(){
  c.fillStyle='rgba(47,140,255,.16)';c.beginPath();c.ellipse(cv.width/2,cv.height-30,w*.30,9,0,0,Math.PI*2);c.fill();
  c.restore();
  const o={sx:1,sy:1,tx:0,ty:0,r:0};loginIdle(o,mySod);
+ // the account theme bumps the sod and lights the room in time with the music
+ const beat=loginBeat();lgPulse+=(beat-lgPulse)*.4;
+ const bars=$('lgBeat');
+ if(bars&&bars.children.length){
+  for(let i=0;i<bars.children.length;i++){
+   const el=bars.children[i];
+   if(el.tagName!=='I')continue;
+   let v;
+   if(lgAnalyser&&lgBins){const idx=2+i*2;v=(lgBins[idx]||0)/255}
+   else{const ph=(performance.now()/1000*1.8+i*.17)%1;v=Math.pow(1-ph,2)*(.35+.55*lgPulse)}
+   el.style.transform='scaleY('+Math.max(.1,Math.min(1.35,.12+v*1.5)).toFixed(3)+')';
+  }
+ }
+ const glowEl=$('lgGlow');if(glowEl)glowEl.style.opacity=(.22+lgPulse*.78).toFixed(3);
+ const npEl=document.querySelector('#lgCard .lg-np');if(npEl)npEl.style.visibility=loginTrackOk?'visible':'hidden';
  c.save();
- c.translate(cv.width/2+(o.tx||0)*sc,y+h+(o.ty||0)*sc);
- c.rotate(o.r||0);c.scale(o.sx||1,o.sy||1);
+ c.translate(cv.width/2+(o.tx||0)*sc,y+h+(o.ty||0)*sc-lgPulse*6);
+ c.rotate(o.r||0);c.scale((o.sx||1)*(1+lgPulse*.05),(o.sy||1)*(1+lgPulse*.09));
  c.drawImage(SOD,(mySod%8)*16,((mySod/8)|0)*30+12,16,18,-w/2,-h,w,h);
  c.restore();
  const n=$('lgSodName');if(n)n.textContent=SOD.names[mySod]||'Classic';
@@ -3306,10 +3640,60 @@ function paintSodThumbs(root){
  });
 }
 
+// ---------- draft-day account creation ----------
+function lgStepper(step){
+ return `<div class="lg-steps" aria-hidden="true">`+
+  ['Handle','Sod','Squad'].map((l,i)=>`<span class="lg-step${i+1===step?' on':''}${i+1<step?' done':''}"><b>${i+1}</b>${l}</span>`).join('')+`</div>`;
+}
+function lgRegisterHtml(){
+ if(lgStep===2){
+  const cards=Array.from({length:8},(_,i)=>{
+   const open=i===0||unlockedSods.has(i);
+   return `<button class="lg-sod${mySod===i?' on':''}" data-sodpick="${i}"${open?'':' disabled'}><canvas width="96" height="96" data-sod="${i}"></canvas><b>${safeText(SOD.names[i]||('Sod '+i))}</b>${open?'':'<em>LOCKED</em>'}</button>`;
+  }).join('');
+  return `<div class="lg-head"><div><span class="lg-kicker">Sod League · Draft day</span><h1>Pick your sod</h1></div><button class="lg-plus" id="lgStepBack" aria-label="Back">←</button></div>
+  ${lgStepper(2)}
+  <div class="lg-body"><p class="lg-note">This is the sod you take onto the pitch. Hats and cars come later — the sod is forever.</p>
+  <div class="lg-sods">${cards}</div>
+  <p class="lg-msg">${safeText(lgError||lgNotice)}</p>
+  <button class="lg-primary" id="lgNext">NEXT · SQUAD UP</button>
+  <button class="lg-second" id="lgStepBack2">BACK</button></div>`;
+ }
+ if(lgStep===3){
+  return `<div class="lg-head"><div><span class="lg-kicker">Sod League · Draft day</span><h1>Sign the deal</h1></div><button class="lg-plus" id="lgStepBack" aria-label="Back">←</button></div>
+  ${lgStepper(3)}
+  <div class="lg-body">
+   <div class="lg-contract"><span class="lg-contract-tag">ROOKIE CONTRACT · SOD LEAGUE</span>
+    <div class="lg-contract-row"><span class="lg-contract-word">PLAYER</span><b>@${safeText(lgUser||'rookie')}</b></div>
+    <div class="lg-contract-row"><span class="lg-contract-word">SOD</span><b>${safeText(SOD.names[mySod]||'Classic')}</b></div>
+    <div class="lg-contract-row"><span class="lg-contract-word">SQUAD</span><b>DISCORD READY</b></div>
+    <div class="lg-contract-sign">SIGNED ON THIS DEVICE · ${new Date().getFullYear()}</div>
+   </div>
+   <div class="lg-dc"><span class="lg-dc-kicker">SQUAD UP · DISCORD</span><strong>Party invites, straight to your DMs</strong><p>Link the Sod League bot and every lobby invite lands in Discord. No server. No always-on bot. Just DMs.</p><a class="lg-dc-link" id="lgDcAdd" href="${DISCORD_INSTALL_URL}" target="_blank" rel="noopener">LINK DISCORD ↗</a></div>
+   <p class="lg-msg">${safeText(lgError||lgNotice)}</p>
+   <button class="lg-primary" id="lgGo">CREATE ACCOUNT</button>
+   <button class="lg-second" id="lgSkipDc">SKIP DISCORD · JUST PLAY</button>
+  </div>`;
+ }
+ return `<div class="lg-head"><div><span class="lg-kicker">Sod League · Draft day</span><h1>Create account</h1></div></div>
+ ${lgStepper(1)}
+ <div class="lg-body">
+  <p class="lg-note">Three quick steps and you are on the roster. The first account on this device keeps its progress.</p>
+  <div class="lg-field"><input class="lg-input" id="lgUser" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="@Username" value="${safeText(lgUser)}"></div>
+  <div class="lg-field pw"><input class="lg-input" id="lgPass" type="${lgShowPw?'text':'password'}" maxlength="128" autocomplete="new-password" placeholder="Password (8+ characters)" value="${safeText(lgPass)}"><button class="lg-eye" id="lgEye" aria-label="${lgShowPw?'Hide':'Show'} password">${lgShowPw?'🙈':'👁'}</button></div>
+  <label class="lg-check"><input type="checkbox" id="lgRemember" ${lgRemember?'checked':''}> Remember password</label>
+  <p class="lg-msg">${safeText(lgError||lgNotice)}</p>
+  <div class="lg-dc-strip"><span>SQUAD UP ON DISCORD</span><small>Party invites as DMs — link it on the last step.</small></div>
+  <button class="lg-primary" id="lgNext">NEXT · PICK YOUR SOD</button>
+  <button class="lg-second" id="lgCreate">I ALREADY HAVE AN ACCOUNT</button>
+ </div>`;
+}
+
 // ---------- login card ----------
 function lgCardHtml(){
+ if(lgView==='register')return lgRegisterHtml();
  if(lgView==='account'){
-  return `<div class="lg-account"><img class="lg-logo" src="assets/logo.png" alt="Sod League"><div class="lg-handle">@${safeText(playerName())}</div><div class="lg-perks"><h4>Member perks</h4>${PERK_LIST.map(p=>'<span>✓ '+p+'</span>').join('')}</div><button class="lg-primary" id="lgPlay">PLAY</button><button class="lg-second" id="lgSwitch">SWITCH ACCOUNT</button></div>`;
+  return `<div class="lg-account"><img class="lg-logo" src="assets/logo.png" alt="Sod League"><div class="lg-handle">@${safeText(playerName())}</div><div class="lg-perks"><h4>Member perks</h4>${PERK_LIST.map(p=>'<span>✓ '+p+'</span>').join('')}</div><button class="lg-dc-cta" id="lgDcGo">◈ LINK DISCORD · PARTY INVITES AS DMs</button><button class="lg-primary" id="lgPlay">PLAY</button><button class="lg-second" id="lgSwitch">SWITCH ACCOUNT</button></div>`;
  }
  if(lgView==='switch'){
   const acc=savedAccounts(),cur=sodSession==='account'?String(playerName()).toLowerCase():'';
@@ -3330,6 +3714,7 @@ function lgCardHtml(){
    <button class="lg-link" id="lgCreate">${reg?'Already have an account? Log in':'Create an account'}</button>
    <p class="lg-msg">${safeText(lgError||lgNotice)}</p>
    <div class="lg-divider"></div>
+   <div class="lg-dc-strip"><span>DISCORD PARTY INVITES</span><small>Create an account, then link the bot in Friends.</small></div>
    <button class="lg-primary" id="lgGo">${reg?'CREATE ACCOUNT':'PLAY'}</button>
    <button class="lg-second" id="lgGuestBtn">Play as guest</button>
   </div>`;
@@ -3337,7 +3722,11 @@ function lgCardHtml(){
 function renderLogin(){
  const card=$('lgCard');if(!card)return;
  if($('lgUser'))lgUser=$('lgUser').value;
+ if($('lgPass'))lgPass=$('lgPass').value;
  card.innerHTML=lgCardHtml();
+ card.insertAdjacentHTML('beforeend','<div class="lg-beat" id="lgBeat" aria-hidden="true"><span class="lg-np">♫ First Impressions</span>'+'<i></i>'.repeat(11)+'</div>');
+ const stepBody=card.querySelector('.lg-body');
+ if(stepBody&&lgView==='register')stepBody.classList.add('lg-step-in');
  const back=$('lgBack');
  if(back)back.hidden=(lgView==='login'||lgView==='register')&&savedAccounts().length===0;
  paintSodThumbs(card);
@@ -3348,7 +3737,7 @@ function renderLogin(){
  const fr=$('lgForgot');
  if(fr)fr.onclick=()=>{lgError='Password resets are handled by Sod League support. You can also create a new account.';renderLogin()};
  const cr=$('lgCreate');
- if(cr)cr.onclick=()=>{lgView=lgView==='register'?'login':'register';lgError='';lgNotice='';renderLogin()};
+ if(cr)cr.onclick=()=>{lgView=lgView==='register'?'login':'register';lgStep=1;lgPass='';lgError='';lgNotice='';renderLogin()};
  const go=$('lgGo');
  if(go)go.onclick=lgAuth;
  const gb=$('lgGuestBtn');
@@ -3368,16 +3757,43 @@ function renderLogin(){
   if(a.token)return resumeAccount(a);
   lgUser=a.username;lgView='login';lgError='Enter the password for @'+a.username+'.';renderLogin();
  });
+ const nxt=$('lgNext');
+ if(nxt)nxt.onclick=()=>{
+  if(lgStep===2){lgStep=3;lgError='';lgNotice='';renderLogin();return}
+  const u=$('lgUser')?$('lgUser').value.trim():lgUser;
+  const p=$('lgPass')?$('lgPass').value:lgPass;
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){lgError='Usernames are 3–16 letters, numbers or underscores.';renderLogin();return}
+  if(p.length<8){lgError='Passwords are at least 8 characters.';renderLogin();return}
+  lgUser=u;lgPass=p;lgStep=2;lgError='';renderLogin();
+ };
+ const sbk=$('lgStepBack');
+ if(sbk)sbk.onclick=()=>{lgStep=Math.max(1,lgStep-1);lgError='';renderLogin()};
+ const sbk2=$('lgStepBack2');
+ if(sbk2)sbk2.onclick=()=>{lgStep=1;lgError='';renderLogin()};
+ card.querySelectorAll('[data-sodpick]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.sodpick;
+  if(i!==0&&!unlockedSods.has(i))return;
+  mySod=i;try{saveCareerLocal()}catch(e){}
+  drawLoginSod();renderLogin();
+ });
+ const dg=$('lgDcGo');
+ if(dg)dg.onclick=()=>{closeLogin();setTimeout(()=>{try{friendsPanel('friends')}catch(e){}},360)};
+ const skip=$('lgSkipDc');
+ if(skip)skip.onclick=lgAuth;
+ const pw=$('lgPass');
+ if(pw)pw.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const n=$('lgNext');if(n)n.click()}};
  const usr=$('lgUser');
  if(usr&&lgView==='login')setTimeout(()=>{try{usr.focus()}catch(e){}},30);
 }
 function setBusy(text){
- const m=$('lgCard')&&$('lgCard').querySelector('.lg-msg'),b=$('lgGo');
- if(m)m.textContent=text;if(b)b.disabled=true;
+ const card=$('lgCard'),m=card&&card.querySelector('.lg-msg');
+ if(m)m.textContent=text;
+ if(card)card.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
 async function lgAuth(){
  const reg=lgView==='register';
- const u=$('lgUser')?$('lgUser').value.trim():'',p=$('lgPass')?$('lgPass').value:'';
+ const u=($('lgUser')?$('lgUser').value.trim():lgUser)||'';
+ const p=($('lgPass')?$('lgPass').value:lgPass)||'';
  if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){lgError='Usernames are 3–16 letters, numbers or underscores.';renderLogin();return}
  if(p.length<8){lgError='Passwords are at least 8 characters.';renderLogin();return}
  setBusy(reg?'Creating your account…':'Signing in…');
@@ -3395,7 +3811,7 @@ async function lgAuth(){
   unlockAchievement('account_created');
   grantMemberBonus();
   await syncCloudSave();
-  lgError='';lgNotice='';lgView='account';
+  lgError='';lgNotice='';lgView='account';lgStep=1;lgPass='';
   applySession();
   renderLogin();
  }catch(e){
@@ -3434,6 +3850,7 @@ function applySession(){
  saveCareerLocal();syncCloudSave();
 }
 function closeLogin(){
+ lgPass='';
  const el=$('login');if(!el)return;
  el.classList.add('off');el.classList.remove('on');
  setTimeout(()=>{el.style.display='none';el.classList.remove('off')},320);
@@ -3460,7 +3877,7 @@ function signOutToLogin(){
  updateProfileBadge();openLogin('switch');
 }
 function openLogin(view){
- lgView=view||'login';lgError='';lgNotice='';
+ lgView=view||'login';lgStep=1;lgPass='';lgError='';lgNotice='';
  const el=$('login');if(!el)return;
  el.hidden=false;el.style.display='flex';
  requestAnimationFrame(()=>{el.classList.add('on');el.classList.remove('off')});
@@ -3472,7 +3889,7 @@ function accountNeeded(){
  renderLogin();
 }
 $('lgBack').onclick=()=>{
- if(lgView==='register'){lgView='login';lgError='';renderLogin();return}
+ if(lgView==='register'){if(lgStep>1){lgStep--;lgError='';renderLogin();return}lgView='login';lgStep=1;lgPass='';lgError='';renderLogin();return}
  if(lgView==='switch'){lgView=(sodSession==='account')?'account':'login';lgError='';renderLogin();return}
  if(savedAccounts().length){lgView='switch';renderLogin();return}
 };
