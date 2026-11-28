@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="sod-booting"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="sod-version" content="1.8.8">
+<meta name="sod-version" content="1.8.9">
 <title>Sod League</title>
 <meta name="description" content="Rocket-powered car soccer and 50v50 team deathmatch. Play with bots or with friends in Sod League.">
 <meta property="og:type" content="website">
@@ -582,6 +582,21 @@ body.touch-left #bx{left:auto;right:calc(var(--mpright) + 2px)}
 }
 @media (max-width:360px) and (orientation:portrait){body.touch-device{--mcs:clamp(96px,min(30vw,28vh),140px);--mcb:clamp(58px,min(18vw,17vh),90px)}}
 .pz-info{margin:2px 0 12px;color:#9fbcd8;font:700 11px/1.35 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+/* ===== Mobile D-pad (default) + combined boost/jump button ===== */
+.dpad-wrap{position:absolute;left:calc(var(--mpside) - var(--mchit));bottom:calc(var(--mcpad) - var(--mchit));width:calc(var(--mcs) + var(--mchit)*2);height:calc(var(--mcs) + var(--mchit)*2);pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad-btn{border:1px solid #ffffff3d;border-radius:16px;background:linear-gradient(160deg,#1a2a48d9,#0a1328d9);color:#eaf3ff;font:900 clamp(9px,2.2vw,11px)/1.1 system-ui,sans-serif;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;touch-action:none;min-width:0;min-height:0;box-shadow:0 6px 18px #00000080,inset 0 1px 0 #ffffff1f;transition:transform .06s ease,filter .1s ease,background .12s ease}
+.dpad-btn i{font-style:normal;font-size:clamp(14px,3.6vw,19px);line-height:1;opacity:.95}
+.dpad-btn.down{transform:scale(.9);filter:brightness(1.35);background:linear-gradient(160deg,#3b8cff,#1f5fb8)}
+.dpad-up{grid-column:2;grid-row:1}.dpad-left{grid-column:1;grid-row:2}.dpad-down{grid-column:2;grid-row:3}.dpad-right{grid-column:3;grid-row:2}
+.dpad-center{grid-column:2;grid-row:2;border:0;background:transparent;box-shadow:none;pointer-events:none;opacity:.25;font-size:clamp(8px,2vw,10px)}
+.touch-actions .touch-boostjump{background:linear-gradient(160deg,#b06cff,#6a2fd8 56%,#401a8a);border:1px solid #e0c8ff99;box-shadow:0 10px 28px #000000b3,inset 0 2px 0 #ffffff66,inset 0 -10px 20px #2a0f5a80;font-size:clamp(8.5px,2.2vw,10.5px)}
+.touch-actions .touch-boostjump.down{box-shadow:0 0 0 5px #b06cff38,0 8px 20px #000000a6,inset 0 2px 0 #ffffff66}
+/* show only the selected control mode */
+body.touch-device.touch-stick .dpad-wrap{display:none}
+body.touch-device.touch-dpad .stick-wrap{display:none}
+body.touch-device.touch-dpad .stick-wrap{display:none}
+/* default to d-pad until prefs load */
+body.touch-device{--mc-mode:dpad}
 /* Music switch art + panes */
 .nav-coco{width:44px;height:44px;flex:0 0 auto;border-radius:10px;object-fit:cover;object-position:50% 20%;background:#fff;border:1px solid #ffffff3d;box-shadow:0 4px 12px #0006}
 .nav-choice.with-art{justify-content:flex-start;gap:11px}
@@ -1322,10 +1337,17 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 <div id="l1" style="display:none"><p id="lcode"></p><select id="lm" aria-label="Game mode"><option value="1">1v1 \u00b7 Compact</option><option value="2">2v2 Skirmish \u00b7 Compact</option><option value="3">3v3 \u00b7 Medium</option><option value="4">4v4 \u00b7 Large</option><option value="50">50v50 Deathmatch \u00b7 Huge</option></select><select id="lmap" aria-label="Arena style"></select><div id="lt"><div class="tc b"><b>BLUE</b><div id="t0"></div><button id="j0" class="alt">Join Blue</button></div><div class="tc o"><b>ORANGE</b><div id="t1"></div><button id="j1" class="alt">Join Orange</button></div></div><p id="lp"></p><button id="lr">Ready</button><button id="linvite">Invite friends</button><button id="lk" class="alt">Copy invite link</button></div><p id="le"></p><button id="lobMusic" class="alt">Music: on</button><button id="lx" class="alt">Back</button></div></div>
 
 <div id="mobileControls" aria-label="Touch driving controls">
- <div class="stick-wrap"><div id="stickBase" role="slider" aria-label="Drive and steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="stickNub"></div></div></div>
+ <div class="stick-wrap"><div id="stickBase" role="slider" aria-label="Drive and steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="stickNub"></div></div><small>STICK</small></div>
+ <div class="dpad-wrap" aria-label="D-pad drive and steer">
+  <button type="button" class="dpad-btn dpad-up" data-dpad="up" aria-label="Accelerate"><i>&#9650;</i><span>GO</span></button>
+  <button type="button" class="dpad-btn dpad-left" data-dpad="left" aria-label="Steer left"><i>&#9664;</i><span>LEFT</span></button>
+  <button type="button" class="dpad-btn dpad-down" data-dpad="down" aria-label="Brake or reverse"><i>&#9660;</i><span>BACK</span></button>
+  <button type="button" class="dpad-btn dpad-right" data-dpad="right" aria-label="Steer right"><i>&#9654;</i><span>RIGHT</span></button>
+ </div>
  <div class="touch-actions">
   <button type="button" data-key="ShiftLeft" class="touch-boost" aria-label="Hold to boost"><i>&#187;</i><span>BOOST</span></button>
   <button type="button" data-action="jump" class="touch-jump" aria-label="Jump, tap again in the air to flip"><i>&#8593;</i><span>JUMP</span></button>
+  <button type="button" data-action="boostjump" class="touch-boostjump" aria-label="Boost and jump together for an aerial"><i>&#9650;&#187;</i><span>BOOST<br>&amp; JUMP</span></button>
  </div>
  <button type="button" data-action="cam" class="touch-cam" aria-label="Toggle ball camera" aria-pressed="false"><span>CAR</span></button>
 </div>
@@ -2207,19 +2229,25 @@ addEventListener('keyup',e=>{K[e.code]=0});
 // Touch stick axes live beside the keyboard keys so releasing one input never
 // cancels the other (holding BRAKE while steering used to leave KeyS stuck).
 const stickAxis={x:0,y:0,on:false};
+const dpadPressed={up:false,down:false,left:false,right:false};
+function syncDpadAxis(){
+ const x=(dpadPressed.right?1:0)-(dpadPressed.left?1:0);
+ const y=(dpadPressed.down?1:0)-(dpadPressed.up?1:0);
+ stickAxis.x=x;stickAxis.y=y;stickAxis.on=x!==0||y!==0;
+}
 // Analog steering: a dead zone kills thumb jitter, then a shaped curve gives fine
 // control near the centre and full lock at the rim. Keyboard stays digital.
 const MC_DEAD=.13;
 const axisCurve=(v,floor)=>{const m=Math.min(1,(Math.abs(v)-MC_DEAD)/(1-MC_DEAD));return m<=0?0:Math.sign(v)*(floor+(1-floor)*Math.pow(m,.9))};
-let hapticsOn=true,touchLeft=false,touchTipSeen=false,controlsTipTimer=null;
+let hapticsOn=true,touchLeft=false,touchTipSeen=false,touchDpad=true,controlsTipTimer=null;
 function vib(ms){if(!hapticsOn||!navigator.vibrate)return;try{navigator.vibrate(ms)}catch(_){}}
-function applyTouchPrefs(){document.body.classList.toggle('touch-left',!!touchLeft)}
+function applyTouchPrefs(){document.body.classList.toggle('touch-left',!!touchLeft);document.body.classList.toggle('touch-dpad',!!touchDpad);document.body.classList.toggle('touch-stick',!touchDpad)}
 const pin=()=>{const j=jr||pad.jump;jr=0;pad.jump=0;if(npzOpen)return{th:0,st:0,bo:false,j:0};
  const pa=pad.active?pad:{ax:0,ay:0,boost:false};
  const padTh=Math.abs(pa.ay)>.2?-clamp(pa.ay,-1,1):0,padSt=Math.abs(pa.ax)>.2?clamp(pa.ax,-1,1):0,stickTh=stickAxis.on?-axisCurve(stickAxis.y,.3):0,stickSt=stickAxis.on?axisCurve(stickAxis.x,0):0;
  return{th:clamp((K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)+(stickAxis.on?stickTh:padTh),-1,1),st:clamp((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+(stickAxis.on?stickSt:padSt),-1,1),bo:!!(K.ShiftLeft||K.ShiftRight||pa.boost),j}};
 // Detect an actual touch/coarse-pointer device; desktop users keep keyboard controls only.
-if(touchDevice())document.body.classList.add('touch-device');
+if(touchDevice()){document.body.classList.add('touch-device');document.body.classList.add('touch-dpad');document.body.classList.remove('touch-stick')}
 const camBtn=mobileControls.querySelector('.touch-cam'),boostBtn=mobileControls.querySelector('.touch-boost');
 function syncCamUI(){
  const cm=$('cm');if(cm){const b=cm.querySelector('b');if(b)b.textContent=ballCam?'Ball cam':'Car cam'}
@@ -2235,6 +2263,7 @@ function showControlTip(){
 function releaseTouchInputs(){
  Object.keys(K).forEach(k=>K[k]=0);jr=0;pad.jump=0;
  mobileControls.querySelectorAll('button.down').forEach(b=>b.classList.remove('down'));
+ Object.keys(dpadPressed).forEach(k=>dpadPressed[k]=false);syncDpadAxis();
  stickEnd();
  if(controlsTipTimer){clearTimeout(controlsTipTimer);controlsTipTimer=null;const el=$('ctrlHint');if(el)el.classList.remove('on')}
 }
@@ -2249,8 +2278,17 @@ mobileControls.querySelectorAll('button').forEach(btn=>{
  const down=e=>{if(e.pointerType==='mouse'&&e.button>0)return;e.preventDefault();btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}
   if(key){K[key]=1;if(key==='ShiftLeft')vib(16)}
   if(action==='jump'){jr=1;vib(14)}
-  if(action==='cam'){toggleCam();vib(10)}};
- const up=e=>{if(e)e.preventDefault();btn.classList.remove('down');if(key)K[key]=0};
+  if(action==='boostjump'){jr=1;vib(16)}
+  if(action==='cam'){toggleCam();vib(10)}
+  if(action==='boost'||action==='boostjump'||key==='ShiftLeft'){const b=mobileControls.querySelector('.touch-boost.down,.touch-boostjump.down');K.ShiftLeft=b?1:0}};
+ const up=e=>{if(e)e.preventDefault();btn.classList.remove('down');if(key&&key!=='ShiftLeft')K[key]=0;if(action==='boost'||action==='boostjump'||key==='ShiftLeft'){const b=mobileControls.querySelector('.touch-boost.down,.touch-boostjump.down');K.ShiftLeft=b?1:0}};
+ btn.addEventListener('pointerdown',down,{passive:false});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up,{passive:false}));
+});
+// D-pad pointer handling (default mobile steering)
+mobileControls.querySelectorAll('[data-dpad]').forEach(btn=>{
+ const dir=btn.dataset.dpad;
+ const down=e=>{if(e.pointerType==='mouse'&&e.button>0)return;e.preventDefault();btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}dpadPressed[dir]=true;syncDpadAxis();vib(6)};
+ const up=e=>{if(e)e.preventDefault();btn.classList.remove('down');dpadPressed[dir]=false;syncDpadAxis()};
  btn.addEventListener('pointerdown',down,{passive:false});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up,{passive:false}));
 });
 const stick=$('stickBase'),nub=$('stickNub'),stickWrap=mobileControls.querySelector('.stick-wrap');let stickPid=null,stickTicked=false;
@@ -2283,7 +2321,7 @@ function padKind(id){const s=String(id||'').toLowerCase();
  if(/045e|xbox|xinput|microsoft/.test(s))return'xbox';return'generic'}
 function ctrlHintHTML(){
  if(pad.active){const g=PAD_LAYOUT[pad.kind].glyph;return [['JUMP',g.jump],['BOOST',g.boost],['CAM',g.cam],['PAUSE',g.pause]].map(([v,k])=>`<span><b>${k}</b>${v}</span>`).join('')}
- if(touchDevice())return '<span><b>STICK</b>DRIVE &amp; STEER</span><span><b>BOOST</b>HOLD</span><span><b>JUMP</b>TAP \u00b7 AGAIN TO FLIP</span>';
+ if(touchDevice())return (touchDpad?'<span><b>D-PAD</b>DRIVE &amp; STEER</span>':'<span><b>STICK</b>DRIVE &amp; STEER</span>')+'<span><b>BOOST</b>HOLD</span><span><b>JUMP</b>TAP \u00b7 AGAIN TO FLIP</span><span><b>BOOST+JUMP</b>AERIAL</span>';
  return [['W A S D','DRIVE'],['SPACE','JUMP'],['SHIFT','BOOST'],['C','CAM'],['ESC','PAUSE']].map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('');
 }
 function renderCtrlHint(){
@@ -2332,7 +2370,8 @@ function controlsPanel(){
 }
 function touchControlsPanel(){
  const row=(id,label,val)=>`<button class="nav-choice" id="${id}">${label} <span>${val}</span></button>`;
- openNavPanel('TOUCH CONTROLS',`${row('tpHand','LAYOUT',touchLeft?'LEFT-HANDED':'RIGHT-HANDED')}${row('tpHaptics','VIBRATION',hapticsOn?'ON':'OFF')}${row('tpTip','CONTROL TIPS','SHOW')}<p class="nav-note">The stick drives and steers, BOOST is held, JUMP is tapped — tap it again in the air to flip. Changes save automatically.</p>`);
+ openNavPanel('TOUCH CONTROLS',`${row('tpMode','INPUT',touchDpad?'D-PAD':'JOYSTICK')}${row('tpHand','LAYOUT',touchLeft?'LEFT-HANDED':'RIGHT-HANDED')}${row('tpHaptics','VIBRATION',hapticsOn?'ON':'OFF')}${row('tpTip','CONTROL TIPS','SHOW')}<p class="nav-note">D-pad is the default: tap GO/BACK/LEFT/RIGHT. Switch to JOYSTICK for analog steering. BOOST is held, JUMP is tapped — tap again in the air to flip. BOOST &amp; JUMP fires both for aerials. Changes save automatically.</p>`);
+ const mode=$('tpMode');if(mode)mode.onclick=()=>{touchDpad=!touchDpad;applyTouchPrefs();sv();vib(12);touchControlsPanel()};
  const hand=$('tpHand');if(hand)hand.onclick=()=>{touchLeft=!touchLeft;applyTouchPrefs();sv();vib(12);touchControlsPanel()};
  const hap=$('tpHaptics');if(hap)hap.onclick=()=>{hapticsOn=!hapticsOn;vib(16);sv();touchControlsPanel()};
  const tip=$('tpTip');if(tip)tip.onclick=()=>{touchTipSeen=false;try{sv()}catch(_){};backToMainMenu()};
@@ -2799,7 +2838,7 @@ $('sl').onclick=()=>{const n=LS[(LS.findIndex(a=>a[0]==LEN)+1)%3];LEN=n[0];t=LEN
 $('sd').onclick=()=>{DF=(DF+1)%3;lb('sd',DS[DF])};
 $('cm').onclick=()=>{ballCam=!ballCam;lb('cm',ballCam?CS[0]:CS[1])};
 const APP_VERSION=(document.querySelector('meta[name="sod-version"]')||{}).content||'0.0.0',CAM_MIG=2;
-const sv=()=>{try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins,hx:hapticsOn?1:0,tl:touchLeft?1:0,tt:touchTipSeen?1:0})}catch(e){}};
+const sv=()=>{try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins,hx:hapticsOn?1:0,tl:touchLeft?1:0,tt:touchTipSeen?1:0,dp:touchDpad?1:0})}catch(e){}};
 $('sn').onclick=()=>{muted=!muted;lb('sn',muted?'Off':'On');syncMusicBtns()};
 function arenaPanel(){
  openNavPanel('SELECT ARENA',MAP_THEMES.map((t,i)=>`<button class="nav-choice ${mapTheme===i?'active':''}" data-arena="${i}"><strong>${t.name}</strong><span>${t.sub}</span></button>`).join('')+'<p class="nav-note">Every arena plays the same size and rules — only the look changes. In multiplayer the party host picks the arena.</p>');
@@ -2813,7 +2852,7 @@ try{const o=JSON.parse(localStorage.sodl||'{}'),m=LS.find(a=>a[0]==o.l);
  if(m){LEN=m[0];t=LEN;lb('sl',m[1])}
  if(o.d>=0&&o.d<3){DF=o.d;lb('sd',DS[DF])}
  if(o.map>=0&&o.map<MAP_THEMES.length)mapTheme=o.map|0;
- if(o.cv===CAM_MIG&&typeof o.c=='boolean')ballCam=o.c;else ballCam=false;lb('cm',ballCam?CS[0]:CS[1]);if(o.hx===0)hapticsOn=false;touchLeft=!!o.tl;touchTipSeen=!!o.tt;applyTouchPrefs()}catch(e){}
+ if(o.cv===CAM_MIG&&typeof o.c=='boolean')ballCam=o.c;else ballCam=false;lb('cm',ballCam?CS[0]:CS[1]);if(o.hx===0)hapticsOn=false;touchLeft=!!o.tl;touchTipSeen=!!o.tt;touchDpad=(o.dp===undefined)?true:!!o.dp;applyTouchPrefs()}catch(e){}
 sv();
 lb('sn',muted?'Off':'On');lb('tb',TNM[TEAM]);applyArenaSize(MODE);applyMapTheme(mapTheme);if($('lname'))$('lname').value=myName;setMenuCar();
 function saveProgress(){if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}sv();renderPass();}
@@ -3016,32 +3055,39 @@ addEventListener('keydown',e=>{if(loginOpen()||lob.classList.contains('on'))retu
 $('lx').onclick=()=>{leave();backToMainMenu()};
 
 // ---------- audio ----------
-const MUS={lobby:new Audio('audio/lobby.mp3'),account:new Audio('audio/account.mp3'),match:new Audio('audio/Minion-March.mp3')};
+const MUS={lobby:new Audio('audio/lobby.mp3'),login:new Audio('audio/login.mp3'),account:new Audio('audio/account.mp3'),match:new Audio('audio/Minion-March.mp3')};
 Object.values(MUS).forEach(a=>{a.loop=true;a.preload='auto';a.volume=0});
-// The account screen has its own theme: audio/account.mp3. If that file is not
-// in the repo the login screen quietly keeps the lobby track instead of silence.
-let loginTrackOk=true;
-MUS.account.addEventListener('error',()=>{loginTrackOk=false});
-// The account theme drives the page: bass energy moves the glow, the meters and
-// the sod's bounce. Falls back to a soft 108 BPM pulse if the audio cannot be tapped.
-let lgAnalyser=null,lgBins=null,lgPulse=0,lgAnalyserTried=false;
-function ensureLoginAnalyser(){
- if(lgAnalyser||lgAnalyserTried)return;
- const c=A();if(!c)return;
- lgAnalyserTried=true;
+// The sign-in screen plays audio/login.mp3; only the create-account wizard swaps to
+// audio/account.mp3. A missing file drops back a track instead of going silent.
+const MUS_OK={login:true,account:true};
+MUS.login.addEventListener('error',()=>{MUS_OK.login=false});
+MUS.account.addEventListener('error',()=>{MUS_OK.account=false});
+// Which track the sign-in screen wants right now (null when it is closed).
+function loginTrackKey(){
+ if(!loginOpen())return null;
+ if(lgView==='register')return MUS_OK.account?'account':(MUS_OK.login?'login':'lobby');
+ return MUS_OK.login?'login':'lobby';
+}
+// Whichever sign-in track is playing drives the page: bass energy moves the glow,
+// the meters and the sod's bounce. Falls back to a soft 108 BPM pulse if untappable.
+let lgBins=null,lgPulse=0;const LG_AN={};
+function ensureLoginAnalyser(k){
+ if(k in LG_AN)return LG_AN[k];
+ const c=A();if(!c)return null;
  try{
-  const src=c.createMediaElementSource(MUS.account),an=c.createAnalyser();
+  const src=c.createMediaElementSource(MUS[k]),an=c.createAnalyser();
   an.fftSize=128;an.smoothingTimeConstant=.72;
   src.connect(an);an.connect(ag);
-  lgBins=new Uint8Array(an.frequencyBinCount);lgAnalyser=an;
- }catch(e){lgAnalyser=null}
+  return LG_AN[k]={an,bins:new Uint8Array(an.frequencyBinCount)};
+ }catch(e){return LG_AN[k]=null}
 }
 function loginBeat(){
- const a=MUS.account;
+ lgBins=null;
+ const k=loginTrackKey(),a=k?MUS[k]:null;
  if(!a||a.paused||a.currentTime<=0||muted||musicMuted)return 0;
- ensureLoginAnalyser();
- if(lgAnalyser&&lgBins){
-  lgAnalyser.getByteFrequencyData(lgBins);
+ const o=ensureLoginAnalyser(k);
+ if(o){
+  o.an.getByteFrequencyData(o.bins);lgBins=o.bins;
   let s=0;for(let i=0;i<lgBins.length;i++)s+=lgBins[i];
   const e=s/lgBins.length/255;
   if(e>.02)return Math.min(1,e*2.1);
@@ -3083,7 +3129,7 @@ function mkEng(){const c=A();if(!c||eng)return;
 function audioStep(dt){
  if(!unlocked)return;
  curM=(st=='menu'||st=='end')?'lobby':'match';
-   curM=(loginTrackOk&&loginOpen())?'account':curM;
+   const lt=loginTrackKey();if(lt)curM=lt;
    const mm=muted||musicMuted;
   for(const k in MUS){const a=MUS[k],tg=(mm||k!=curM)?0:(pz?.15:.45);
   a.volume=clamp(a.volume+clamp(tg-a.volume,-dt*1.1,dt*1.1),0,1);
@@ -3618,13 +3664,13 @@ function drawLoginSod(){
    const el=bars.children[i];
    if(el.tagName!=='I')continue;
    let v;
-   if(lgAnalyser&&lgBins){const idx=2+i*2;v=(lgBins[idx]||0)/255}
+   if(lgBins){const idx=2+i*2;v=(lgBins[idx]||0)/255}
    else{const ph=(performance.now()/1000*1.8+i*.17)%1;v=Math.pow(1-ph,2)*(.35+.55*lgPulse)}
    el.style.transform='scaleY('+Math.max(.1,Math.min(1.35,.12+v*1.5)).toFixed(3)+')';
   }
  }
  const glowEl=$('lgGlow');if(glowEl)glowEl.style.opacity=(.22+lgPulse*.78).toFixed(3);
- const npEl=document.querySelector('#lgCard .lg-np');if(npEl)npEl.style.visibility=loginTrackOk?'visible':'hidden';
+ const npEl=document.querySelector('#lgCard .lg-np');if(npEl)npEl.style.visibility=loginTrackKey()==='account'?'visible':'hidden';
  c.save();
  c.translate(cv.width/2+(o.tx||0)*sc,y+h+(o.ty||0)*sc-lgPulse*6);
  c.rotate(o.r||0);c.scale((o.sx||1)*(1+lgPulse*.05),(o.sy||1)*(1+lgPulse*.09));
@@ -4025,7 +4071,7 @@ $('lname').onchange=()=>{
  drawLoginSod();renderLogin();updateProfileBadge();
  const fill=$('lgBarFill'),txt=$('lgSplashText'),sub=$('lgSplashSub'),sp=$('lgSplash');
  const hasToken=!!localStorage.getItem(LS_CURRENT);
- const ASSETS=['audio/lobby.mp3','audio/Minion-March.mp3','assets/mama-coco.jpg','assets/logo.png'];
+ const ASSETS=['audio/lobby.mp3','audio/login.mp3','audio/account.mp3','audio/Minion-March.mp3','assets/mama-coco.jpg','assets/logo.png'];
  const frac=ASSETS.map(()=>0),bytes=ASSETS.map(()=>0);
  let shown=0,target=0,finished=0,done=false,stageTwo=false;
  const started=performance.now();
@@ -4073,7 +4119,7 @@ $('lname').onchange=()=>{
  }
  function toStageTwo(){
   if(stageTwo)return;
-  try{MUS.lobby.load();MUS.match.load()}catch(e){}
+  try{MUS.lobby.load();MUS.login.load();MUS.account.load();MUS.match.load()}catch(e){}
   const wait=Math.max(0,900-(performance.now()-started));
   setTimeout(fakeStage,wait);
  }
