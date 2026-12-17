@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="sod-booting"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="sod-version" content="1.8.9">
-<title>Sod League</title>
-<meta name="description" content="Rocket-powered car soccer and 50v50 team deathmatch. Play with bots or with friends in Sod League.">
+<meta name="sod-version" content="2.0.0">
+<title>Sod League 2.0 — Turf Storm</title>
+<meta name="description" content="Sod League 2.0: rocket-powered car soccer, Rumble power-ups, 50v50 Deathmatch, a new Ops Deck and an easy mobile Coach. Play with bots or friends.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sod League">
-<meta property="og:title" content="Sod League">
-<meta property="og:description" content="Rocket-powered car soccer and 50v50 team deathmatch. Play with bots or with friends in Sod League.">
+<meta property="og:title" content="Sod League 2.0 — Turf Storm">
+<meta property="og:description" content="Sod League 2.0: rocket-powered car soccer, Rumble power-ups, 50v50 Deathmatch, a new Ops Deck and an easy mobile Coach. Play with bots or friends.">
 <meta property="og:url" content="https://pollinateddevelopment.github.io/SodLeague/">
 <meta property="og:image" content="https://pollinateddevelopment.github.io/SodLeague/assets/logo.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="assets/logo.png">
-<meta name="theme-color" content="#0a1120">
+<meta name="theme-color" content="#06121c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1286,7 +1286,673 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 @media(max-width:420px){#login .lg-beat .lg-np{display:none}#login .lg-sods{gap:6px}#login .lg-sod canvas{width:44px;height:44px}}
 @media(max-height:560px){#login .lg-beat .lg-np{display:none}#login .lg-steps{padding:7px 16px 0}}
 @media(prefers-reduced-motion:reduce){#login .lg-beat i{transform:scaleY(.3)!important}}
-</style></head><body>
+
+/* 2.0 layout polish */
+@media (max-height:820px) and (min-width:701px){
+  #mn{max-height:calc(100dvh - 74px)}
+  .mi i{padding:7px 16px;font-size:14.5px}
+  .mi{margin-bottom:3px}
+  #op{margin-bottom:7px;font-size:12.5px;line-height:1.45}
+  .v2-seasonbar{margin-bottom:7px}
+  .brand{margin-bottom:5px}
+  #ds{margin-top:8px;font-size:11.5px}
+  .menu-label{margin-top:5px;margin-bottom:2px}
+}
+.v2-quick-meta>span{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1px solid rgba(165,205,240,.2);border-radius:9px;background:rgba(6,14,27,.7);color:#b9d0e4;font:900 10px/1 system-ui;letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:720px){
+  .v2-quick-meta>span{min-height:36px;padding:0 9px;font-size:9px}
+}
+
+@media (max-width:720px){
+  .v2-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:2px 10px 10px}
+  .v2-tab{justify-content:center;min-width:0;padding:0 6px;min-height:38px;font-size:8.8px;letter-spacing:.06em;white-space:nowrap}
+}
+</style><style id="v2-style">
+/* ==========================================================================
+   SOD LEAGUE 2.0 · TURF STORM — interface layer
+   Additive skin + new screens. The base 1.8.9 game stays underneath.
+   ========================================================================== */
+:root{
+  --v2-mint:#7dffdf; --v2-cyan:#4fd8ff; --v2-pink:#ff5fd8; --v2-gold:#ffd86b;
+  --v2-ink:#040912; --v2-panel:rgba(8,17,31,.9); --v2-line:rgba(125,255,223,.2);
+  --v2-text:#eaf6ff; --v2-muted:#91a8c2;
+}
+#v2Deck,#v2Coach,#v2Fx,#v2Speed,#v2Radar,#v2Drill,#v2QuickHelp,.v2-result,.v2-seasonbar,.v2-login-stamp{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal}
+button{-webkit-tap-highlight-color:transparent}
+
+/* ---------- main menu refresh ---------- */
+#ov{background:linear-gradient(180deg,rgba(3,8,17,.95) 0%,rgba(3,8,17,.28) 22%,rgba(3,8,17,0) 40%),radial-gradient(circle at 76% 32%,rgba(125,255,223,.16),transparent 42%),radial-gradient(circle at 36% 86%,rgba(255,95,216,.09),transparent 36%),linear-gradient(90deg,rgba(3,8,17,.94) 0%,rgba(3,8,17,.6) 30%,rgba(3,8,17,.05) 54%,rgba(3,8,17,.4) 76%,rgba(3,8,17,.78) 100%)}
+#mn{max-height:calc(100dvh - 86px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:2px 6px 8px 2px}
+#mn::-webkit-scrollbar{display:none}
+.brand{position:relative;align-items:flex-end;margin-bottom:8px}
+.brand b{background:linear-gradient(92deg,#9dffdf,#eafcff 46%,#7fd8ff 72%,#ff9ae4);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.16em;text-shadow:none}
+.brand .v2-ver{display:inline-flex;align-items:center;gap:3px;margin:0 0 3px auto;padding:4px 8px 4px 9px;border:1px solid rgba(125,255,223,.55);border-radius:999px;background:linear-gradient(120deg,rgba(125,255,223,.2),rgba(79,216,255,.12));color:#c9fff2;font:900 10px/1 system-ui;letter-spacing:.1em;box-shadow:0 0 18px rgba(125,255,223,.18);white-space:nowrap}
+.brand .v2-ver i{font-style:normal;color:var(--v2-gold)}
+#op{margin-bottom:10px;color:#b8cee2}
+.v2-seasonbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px;max-width:420px}
+.v2-seasonbar .lab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(125,255,223,.4);border-radius:5px;background:linear-gradient(120deg,rgba(125,255,223,.15),rgba(79,216,255,.08));color:#bdfcf0;font:900 9px/1 system-ui;letter-spacing:.18em;text-transform:uppercase}
+.v2-seasonbar .lab::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--v2-mint);box-shadow:0 0 10px var(--v2-mint);animation:v2Pulse 1.8s infinite}
+.v2-seasonbar .chip{padding:5px 8px;border:1px solid rgba(160,190,230,.16);border-radius:5px;background:rgba(9,18,32,.72);color:#9fb7d0;font:800 8.5px/1 system-ui;letter-spacing:.12em;text-transform:uppercase}
+.mi{background:rgba(6,14,27,.86);box-shadow:inset 0 0 0 1px rgba(180,220,255,.055),inset 3px 0 0 rgba(125,255,223,.22)}
+.mi i{padding:10px 18px}
+.mi:hover,.mi:focus-visible{background:linear-gradient(90deg,#c8fff4,#84e8ff 62%,#6fd2ff);color:#03121c;box-shadow:0 8px 26px rgba(0,0,0,.35),0 0 22px rgba(125,255,223,.22)}
+.mi:hover b,.mi:focus-visible b{color:#0a3f48}
+.mi.prime{background:linear-gradient(95deg,#d7fff7,#8ff5e2 48%,#65d5ff);color:#031620;box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 26px rgba(125,255,223,.16)}
+.mi.prime::before{background:#0c8e7f;box-shadow:0 0 12px #27d6bd}
+.mi.prime b{color:#0b5360}
+.mi.v2-ops{background:linear-gradient(95deg,#ff8be4 0%,#c77dff 46%,#6f8bff 100%);color:#13051f;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 28px rgba(255,95,216,.25);animation:v2Glow 3.8s ease-in-out infinite}
+.mi.v2-ops::before{content:'';position:absolute;left:13px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:2px;background:#2a0b3e;transform:rotate(45deg) skewX(16deg);box-shadow:0 0 12px #fff}
+.mi.v2-ops i{padding-left:35px;color:#160524}
+.mi.v2-ops b{color:#2b0d46;background:rgba(255,255,255,.35);padding:4px 7px;border-radius:4px}
+.mi.v2-ops:hover,.mi.v2-ops:focus-visible{background:linear-gradient(95deg,#fff0fb,#f2c8ff 40%,#b7c8ff);color:#17052a}
+.menu-label{color:#7d96b0;letter-spacing:.26em}
+#ds{color:rgba(190,215,238,.68)}
+#ft .prof{border-color:rgba(125,255,223,.18);background:rgba(5,13,25,.88)}
+#ft .prof em{color:#7de9d4}
+.hint kbd{background:rgba(125,255,223,.14);border-color:rgba(125,255,223,.3)}
+#v2RankChip{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 8px;border-radius:999px;border:1px solid rgba(125,255,223,.28);background:rgba(8,18,32,.8);font:800 8.5px/1 system-ui;letter-spacing:.1em;color:#b6eadd}
+
+/* news panel 2.0 */
+#news.v2-news{border-color:rgba(125,255,223,.22);background:linear-gradient(168deg,#10222c 0%,#07111d 46%,#040910 100%);box-shadow:0 34px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,95,216,.06)}
+#news.v2-news .nb{background:linear-gradient(90deg,rgba(20,58,64,.95),rgba(10,18,28,.55));border-bottom-color:rgba(125,255,223,.2)}
+#news.v2-news .nk{color:#7dffdf}
+#news.v2-news h2{background:linear-gradient(96deg,#f2fffc,#93f7e4 48%,#ffa6ea);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-bottom:.06em}
+#news.v2-news .nlead{color:rgba(205,228,240,.72)}
+#news.v2-news .nsec{border-top-color:rgba(125,255,223,.12)}
+#news.v2-news .nsec h3{color:#c9fff4}
+#news.v2-news .nsec p{color:rgba(196,218,232,.68)}
+#news.v2-news .nlogos span:nth-child(1){color:#7dffdf}
+#news.v2-news .nlogos span:nth-child(2){color:#ff8be4}
+#news.v2-news .nlogos span:nth-child(3){color:#ffd86b}
+.v2-newsgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px}
+.v2-newsgrid b{display:flex;flex-direction:column;gap:2px;padding:7px 8px;border:1px solid rgba(125,255,223,.13);border-radius:5px;background:rgba(125,255,223,.05);font:900 9px/1.2 system-ui;letter-spacing:.08em;color:#d6fff7}
+.v2-newsgrid b small{font:700 8px/1.2 system-ui;letter-spacing:.06em;color:#88a5b8;text-transform:uppercase}
+
+/* ---------- Ops Deck ---------- */
+#v2Deck{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 20% 0%,rgba(38,120,130,.3),transparent 44%),radial-gradient(circle at 88% 100%,rgba(122,45,180,.28),transparent 42%),rgba(2,6,13,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#v2Deck.open{display:flex;animation:v2Fade .2s ease both}
+.v2-shell{position:relative;width:min(1160px,98vw);height:min(900px,95dvh);display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;border:1px solid rgba(125,255,223,.26);border-radius:26px;background:linear-gradient(160deg,rgba(14,29,45,.985),rgba(5,10,20,.992) 52%,rgba(8,12,24,.995));box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 0 1px rgba(255,95,216,.07),inset 0 1px 0 rgba(255,255,255,.07)}
+.v2-shell::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--v2-mint),var(--v2-cyan) 42%,var(--v2-pink) 78%,var(--v2-gold));z-index:2}
+.v2-top{display:flex;align-items:center;gap:14px;padding:18px 22px 12px;background:radial-gradient(circle at 10% 0%,rgba(125,255,223,.1),transparent 46%)}
+.v2-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.v2-brand img{height:42px;width:auto;border-radius:8px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+.v2-brand-txt{display:flex;flex-direction:column;line-height:1}
+.v2-brand-txt b{font:italic 900 19px/1 system-ui;letter-spacing:.02em;color:#f3fffc;white-space:nowrap}
+.v2-brand-txt span{font:800 8.5px/1.4 system-ui;letter-spacing:.24em;color:var(--v2-mint);text-transform:uppercase;white-space:nowrap}
+.v2-pill{margin-left:2px;padding:5px 9px;border-radius:8px;background:linear-gradient(120deg,var(--v2-pink),#7a6bff);color:#fff;font:italic 900 12px/1 system-ui;letter-spacing:.02em;box-shadow:0 0 18px rgba(255,95,216,.35);transform:rotate(-4deg)}
+.v2-wallet{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.v2-wallet span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(160,200,235,.15);border-radius:9px;background:rgba(8,16,30,.8);white-space:nowrap}
+.v2-wallet small{font:800 8px/1 system-ui;letter-spacing:.16em;color:#7f9bb5;text-transform:uppercase}
+.v2-wallet b{font:900 12.5px/1 system-ui;color:#e9fffb}
+.v2-wallet .cred b{color:var(--v2-gold)}
+.v2-wallet .rank b{color:#9ff5e5}
+.v2-x{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid rgba(180,215,245,.2);background:rgba(12,22,38,.86);color:#dfefff;font:900 18px/1 system-ui;cursor:pointer;transition:background .15s,transform .15s}
+.v2-x:hover{background:rgba(255,95,216,.22);transform:rotate(90deg)}
+.v2-tabs{display:flex;gap:6px;padding:4px 18px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(150,190,230,.1)}
+.v2-tabs::-webkit-scrollbar{display:none}
+.v2-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8fa9c3;font:900 10px/1 system-ui;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.v2-tab i{font-style:normal;font-size:13px;opacity:.9}
+.v2-tab:hover{color:#e8fffa;background:rgba(125,255,223,.07)}
+.v2-tab.on{color:#042028;background:linear-gradient(100deg,#c6fff3,#7fe6ff);box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 22px rgba(125,255,223,.16)}
+.v2-body{overflow-y:auto;overflow-x:hidden;padding:20px 22px 28px;scrollbar-width:thin;scrollbar-color:#2a6270 transparent}
+.v2-body::-webkit-scrollbar{width:8px}
+.v2-body::-webkit-scrollbar-thumb{background:#23515e;border-radius:99px}
+.v2-pane{display:none;animation:v2In .24s ease both}
+.v2-pane.on{display:block}
+.v2-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.v2-head h2{margin:0;font:italic 900 clamp(23px,3vw,32px)/1.02 system-ui;letter-spacing:-.01em;color:#f4fffc}
+.v2-head p{margin:5px 0 0;font:600 12.5px/1.5 system-ui;color:#8fa9c2;max-width:620px}
+.v2-kicker{display:block;margin:0 0 6px;font:900 9px/1 system-ui;letter-spacing:.26em;color:var(--v2-mint);text-transform:uppercase}
+.v2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}
+.v2-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid rgba(150,195,230,.14);border-radius:17px;background:linear-gradient(155deg,rgba(17,35,52,.9),rgba(7,14,26,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.045);overflow:hidden}
+.v2-card::after{content:'';position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(125,255,223,.1),transparent 68%);pointer-events:none}
+.v2-card.rumble{border-color:rgba(255,95,216,.34);background:linear-gradient(155deg,rgba(59,22,72,.78),rgba(15,16,40,.95) 58%,rgba(8,12,25,.96))}
+.v2-card.rumble::after{background:radial-gradient(circle,rgba(255,95,216,.24),transparent 68%)}
+.v2-card.onslaught{border-color:rgba(255,216,107,.26);background:linear-gradient(155deg,rgba(58,40,18,.62),rgba(13,18,28,.95))}
+.v2-card.free{border-color:rgba(125,255,223,.22)}
+.v2-card-top{display:flex;align-items:center;gap:10px}
+.v2-ico{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,rgba(125,255,223,.18),rgba(79,216,255,.08));border:1px solid rgba(125,255,223,.24);font-size:19px}
+.v2-card.rumble .v2-ico{background:rgba(255,95,216,.14);border-color:rgba(255,95,216,.35)}
+.v2-card.onslaught .v2-ico{background:rgba(255,216,107,.13);border-color:rgba(255,216,107,.32)}
+.v2-card h3{margin:0;font:italic 900 18px/1.1 system-ui;color:#f6fffd;letter-spacing:.01em}
+.v2-card p{margin:0;font:600 12px/1.5 system-ui;color:#92acc4}
+.v2-card .v2-tag{align-self:flex-start;padding:4px 7px;border-radius:5px;background:rgba(255,95,216,.18);border:1px solid rgba(255,95,216,.32);color:#ffb9ee;font:900 8px/1 system-ui;letter-spacing:.16em;text-transform:uppercase}
+.v2-card .v2-tag.mint{background:rgba(125,255,223,.12);border-color:rgba(125,255,223,.28);color:#a7fff0}
+.v2-card .v2-tag.gold{background:rgba(255,216,107,.12);border-color:rgba(255,216,107,.3);color:#ffe6a3}
+.v2-list{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+.v2-list li{padding:4px 7px;border-radius:5px;background:rgba(255,255,255,.055);color:#b8d0e2;font:800 8px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase}
+.v2-card .v2-btn{margin-top:auto}
+.v2-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 17px;border:1px solid rgba(125,255,223,.45);border-radius:10px;background:linear-gradient(100deg,#c9fff4,#7fe9ff);color:#03212a;font:900 10.5px/1 system-ui;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:transform .12s,filter .12s,box-shadow .12s;white-space:nowrap}
+.v2-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.36),0 0 22px rgba(125,255,223,.2)}
+.v2-btn:active{transform:translateY(1px) scale(.99)}
+.v2-btn.alt{background:rgba(14,28,45,.8);color:#d9efff;border-color:rgba(160,200,235,.24)}
+.v2-btn.alt:hover{border-color:rgba(125,255,223,.45);color:#fff}
+.v2-btn.pink{background:linear-gradient(100deg,#ffc4f2,#ff7bdc 50%,#c59bff);border-color:rgba(255,170,235,.6);color:#2a0625}
+.v2-btn.gold{background:linear-gradient(100deg,#fff1be,#ffd86b 55%,#ffb64a);border-color:rgba(255,225,140,.65);color:#2b1a02}
+.v2-btn.sm{min-height:34px;padding:0 12px;font-size:9.5px;border-radius:8px}
+.v2-btn.wide{width:100%}
+.v2-btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+.v2-quick{padding:18px 20px;margin-bottom:14px;border:1px solid rgba(125,255,223,.26);border-radius:20px;background:linear-gradient(120deg,rgba(16,48,54,.82),rgba(11,23,42,.9) 55%,rgba(26,17,46,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 44px rgba(0,0,0,.28)}
+.v2-quick h3{margin:0 0 4px;font:italic 900 22px/1.05 system-ui;color:#f4fffc}
+.v2-quick p{margin:0 0 12px;font:600 12px/1.5 system-ui;color:#93b3c4}
+.v2-quick-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.v2-modes{display:flex;gap:6px;flex-wrap:wrap}
+.v2-mode{min-height:38px;padding:0 13px;border:1px solid rgba(165,205,240,.2);border-radius:9px;background:rgba(6,14,27,.7);color:#b9d0e4;font:900 10px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .14s}
+.v2-mode:hover{border-color:rgba(125,255,223,.45);color:#fff}
+.v2-mode.on{background:linear-gradient(100deg,#c9fff4,#7fe9ff);border-color:transparent;color:#04212a;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.v2-quick .v2-btn{margin-left:auto;min-height:46px;padding:0 24px}
+.v2-quick-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font:800 8.5px/1.3 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#86a6bd}
+.v2-quick-meta span{padding:4px 7px;border-radius:5px;background:rgba(255,255,255,.05)}
+.v2-powerlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.v2-powerlist b{display:flex;flex-direction:column;gap:3px;padding:7px 6px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:rgba(255,255,255,.04);font:900 8px/1.15 system-ui;letter-spacing:.05em;text-align:center;color:#e9e2ff}
+.v2-powerlist b i{font-style:normal;font-size:14px}
+.v2-powerlist b small{font:700 7px/1.15 system-ui;letter-spacing:.03em;color:#a99cc4}
+
+/* garage */
+.v2-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.v2-item{display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(150,195,230,.14);border-radius:14px;background:linear-gradient(160deg,rgba(16,32,48,.88),rgba(7,13,24,.94));transition:border-color .15s,transform .15s}
+.v2-item:hover{transform:translateY(-2px);border-color:rgba(125,255,223,.36)}
+.v2-item.on{border-color:var(--v2-mint);box-shadow:0 0 0 1px rgba(125,255,223,.3),0 0 26px rgba(125,255,223,.12)}
+.v2-item.locked{opacity:.8}
+.v2-swatch{position:relative;height:44px;border-radius:10px;background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(0,0,0,.25));display:grid;place-items:center;overflow:hidden}
+.v2-swatch::before{content:'';width:26px;height:26px;border-radius:50%;background:var(--sw,#ffb347);box-shadow:0 0 24px var(--sw,#ffb347),inset 0 -5px 9px rgba(0,0,0,.35)}
+.v2-swatch::after{content:'';position:absolute;left:18%;right:18%;bottom:7px;height:5px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--sw,#ffb347),transparent);filter:blur(1px);opacity:.8}
+.v2-item b{font:900 11.5px/1.2 system-ui;color:#f1fbfa}
+.v2-item small{font:700 9.5px/1.35 system-ui;color:#89a3bb}
+.v2-item .v2-btn{margin-top:auto}
+.v2-item .sel{display:inline-flex;align-items:center;gap:5px;min-height:34px;justify-content:center;border:1px solid rgba(125,255,223,.45);border-radius:8px;background:rgba(125,255,223,.12);color:#a8fff0;font:900 9px/1 system-ui;letter-spacing:.12em;text-transform:uppercase}
+.v2-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 9px}
+.v2-subhead h4{margin:0;font:italic 900 15px/1 system-ui;letter-spacing:.02em;color:#e9fffb}
+.v2-subhead span{font:700 10px/1.3 system-ui;color:#7f9bb4}
+
+/* trials */
+.v2-trials{display:grid;gap:10px}
+.v2-trial{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 15px;border:1px solid rgba(150,195,230,.14);border-radius:15px;background:linear-gradient(120deg,rgba(16,34,50,.86),rgba(7,13,25,.92))}
+.v2-trial.done{border-color:rgba(255,216,107,.34);background:linear-gradient(120deg,rgba(55,43,18,.6),rgba(10,16,28,.92))}
+.v2-trial .tic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(125,255,223,.09);border:1px solid rgba(125,255,223,.18);font-size:18px}
+.v2-trial b{display:block;font:900 12.5px/1.25 system-ui;color:#f2fbfa}
+.v2-trial small{display:block;margin-top:3px;font:700 10px/1.3 system-ui;color:#88a3bb}
+.v2-bar{height:6px;margin-top:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.v2-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--v2-mint),var(--v2-cyan));transition:width .3s ease}
+.v2-trial.done .v2-bar i{background:linear-gradient(90deg,#ffe9a3,#ffb64a)}
+.v2-trial .rw{font:900 11px/1 system-ui;color:var(--v2-gold);white-space:nowrap;text-align:right}
+.v2-trial .rw small{display:block;margin:4px 0 0;font:700 8px/1 system-ui;letter-spacing:.1em;color:#8a7d5f;text-transform:uppercase}
+.v2-note{padding:11px 13px;margin-top:12px;border:1px dashed rgba(150,195,230,.2);border-radius:12px;font:600 11px/1.5 system-ui;color:#8aa5bd}
+
+/* ladder */
+.v2-ladder{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:13px}
+.v2-rank-hero{display:flex;align-items:center;gap:16px;padding:20px;border:1px solid rgba(125,255,223,.24);border-radius:19px;background:radial-gradient(circle at 12% 20%,rgba(125,255,223,.15),transparent 50%),linear-gradient(140deg,rgba(16,36,50,.92),rgba(7,13,24,.96))}
+.v2-rank-ring{flex:0 0 auto;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:2px solid var(--rk,#c98b5e);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.16),transparent 55%),rgba(5,11,21,.86);box-shadow:0 0 34px color-mix(in srgb,var(--rk,#c98b5e) 38%,transparent),inset 0 0 22px rgba(0,0,0,.55)}
+.v2-rank-ring b{font:italic 900 15px/1 system-ui;color:var(--rk,#c98b5e);letter-spacing:.04em;text-align:center}
+.v2-rank-ring small{display:block;margin-top:4px;font:800 7px/1 system-ui;letter-spacing:.16em;color:#9ab2c8;text-align:center}
+.v2-rank-hero h3{margin:0;font:italic 900 23px/1 system-ui;color:#f5fffd}
+.v2-rank-hero p{margin:5px 0 10px;font:600 11.5px/1.5 system-ui;color:#92acc4}
+.v2-ladder .v2-bar{height:8px;margin:0 0 6px}
+.v2-ladder .v2-bar i{background:linear-gradient(90deg,var(--rk,#7dffdf),#fff3);width:var(--p,0%)}
+.v2-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.v2-stat{padding:12px;border:1px solid rgba(150,195,230,.13);border-radius:13px;background:rgba(10,20,34,.72)}
+.v2-stat small{display:block;font:800 8px/1 system-ui;letter-spacing:.16em;color:#7f9bb4;text-transform:uppercase}
+.v2-stat b{display:block;margin-top:5px;font:italic 900 21px/1 system-ui;color:#ebfffb}
+.v2-divrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.v2-divchip{padding:5px 8px;border:1px solid rgba(150,195,230,.14);border-radius:6px;background:rgba(255,255,255,.03);font:800 8px/1 system-ui;letter-spacing:.1em;color:#819bb3;text-transform:uppercase}
+.v2-divchip.on{color:#051d1b;background:linear-gradient(100deg,#c9fff4,#7fe9ff);border-color:transparent}
+.v2-divchip.passed{color:#b7e8dc;border-color:rgba(125,255,223,.26)}
+
+/* academy */
+.v2-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.v2-step{display:flex;gap:11px;padding:13px;border:1px solid rgba(150,195,230,.14);border-radius:14px;background:linear-gradient(150deg,rgba(16,34,50,.86),rgba(7,13,25,.93))}
+.v2-step .num{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,var(--v2-mint),var(--v2-cyan));color:#032027;font:italic 900 15px/1 system-ui}
+.v2-step b{display:block;font:900 11px/1.2 system-ui;letter-spacing:.1em;color:#f1fffc;text-transform:uppercase}
+.v2-step p{margin:4px 0 0;font:600 11px/1.48 system-ui;color:#96b1c7}
+.v2-step p kbd{padding:1px 5px;border-radius:4px;background:rgba(125,255,223,.13);border:1px solid rgba(125,255,223,.24);color:#c6fff5;font:800 8.5px/1.5 system-ui}
+.v2-tipbox{margin-top:12px;padding:14px 16px;border:1px solid rgba(255,216,107,.22);border-radius:14px;background:linear-gradient(120deg,rgba(52,40,15,.55),rgba(10,16,28,.9))}
+.v2-tipbox h4{margin:0 0 7px;font:900 9px/1 system-ui;letter-spacing:.22em;color:var(--v2-gold);text-transform:uppercase}
+.v2-tipbox ul{margin:0;padding-left:17px;display:grid;gap:5px;font:600 11.5px/1.45 system-ui;color:#bccfdf}
+.v2-coach-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:16px 18px;border:1px solid rgba(125,255,223,.3);border-radius:18px;background:radial-gradient(circle at 85% 20%,rgba(255,95,216,.16),transparent 40%),linear-gradient(110deg,rgba(15,45,52,.9),rgba(16,20,44,.92))}
+.v2-coach-cta b{display:block;font:italic 900 19px/1.05 system-ui;color:#f4fffd}
+.v2-coach-cta span{display:block;margin-top:4px;font:600 11.5px/1.45 system-ui;color:#9ab8c8}
+.v2-coach-cta .v2-btn{min-height:46px}
+
+/* lab */
+.v2-toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.v2-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(150,195,230,.14);border-radius:13px;background:rgba(10,20,34,.72)}
+.v2-toggle b{display:block;font:900 11px/1.2 system-ui;color:#eefbfa}
+.v2-toggle small{display:block;margin-top:3px;font:600 10px/1.35 system-ui;color:#849fb7}
+.v2-switch{flex:0 0 auto;width:46px;height:26px;border-radius:99px;border:1px solid rgba(150,195,230,.25);background:rgba(8,16,28,.9);position:relative;cursor:pointer;transition:all .16s}
+.v2-switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#7c93a9;transition:all .16s}
+.v2-switch.on{background:linear-gradient(100deg,#8ff5e2,#5fd8ff);border-color:transparent}
+.v2-switch.on::after{left:23px;background:#042028}
+.v2-patch{margin-top:14px;padding:16px 18px;border:1px solid rgba(150,195,230,.14);border-radius:16px;background:rgba(8,16,30,.72)}
+.v2-patch h4{margin:0 0 8px;font:italic 900 16px/1 system-ui;color:#f2fffc}
+.v2-patch ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.v2-patch li{display:flex;gap:8px;font:600 11.5px/1.45 system-ui;color:#adc5d9}
+.v2-patch li::before{content:'◆';color:var(--v2-mint);font-size:8px;line-height:1.9}
+
+/* ---------- in-match 2.0 HUD ---------- */
+#v2Radar{position:fixed;left:14px;top:72px;z-index:2;width:116px;height:158px;border:1px solid rgba(125,255,223,.22);border-radius:14px;background:rgba(4,11,21,.7);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(6px);pointer-events:none;display:none}
+#v2Radar.on{display:block}
+#v2Speed{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:none;align-items:baseline;gap:5px;padding:5px 12px;border:1px solid rgba(125,255,223,.18);border-radius:99px;background:rgba(5,12,24,.72);backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap}
+#v2Speed.on{display:inline-flex}
+#v2Speed b{font:italic 900 18px/1 system-ui;color:#eafffb;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#v2Speed span{font:800 8px/1 system-ui;letter-spacing:.14em;color:#80a3b8}
+#v2Speed em{font-style:normal;margin-left:5px;padding-left:8px;border-left:1px solid rgba(160,200,235,.16);font:800 8px/1 system-ui;letter-spacing:.1em;color:var(--v2-mint);text-transform:uppercase}
+#v2Fx{position:fixed;top:128px;left:50%;transform:translateX(-50%);z-index:3;display:none;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none;max-width:70vw}
+#v2Fx.on{display:flex}
+#v2Fx .fx{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(7,15,28,.82);box-shadow:0 6px 18px rgba(0,0,0,.35);font:900 8.5px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#f3fffc;backdrop-filter:blur(6px)}
+#v2Fx .fx i{font-style:normal;font-size:12px}
+#v2Fx .fx.doom{border-color:rgba(255,95,216,.42);color:#ffc4f3;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 16px rgba(255,95,216,.16)}
+#v2Fx .fx.gold{border-color:rgba(255,216,107,.42);color:#ffe9ab}
+#v2Fx .fx.cool{border-color:rgba(125,255,223,.42);color:#b5fff3}
+#v2Fx .fx.rumble{border-color:rgba(255,95,216,.3);background:linear-gradient(100deg,rgba(74,24,92,.82),rgba(14,15,38,.86));color:#f0d8ff}
+.v2-result{display:none;margin:0 0 14px;padding:13px 14px;border:1px solid rgba(125,255,223,.28);border-radius:13px;background:linear-gradient(120deg,rgba(14,48,52,.85),rgba(18,18,44,.9));max-width:520px}
+.v2-result.on{display:block;animation:v2In .26s ease both}
+.v2-result .rr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.v2-result .rr-top b{font:italic 900 14px/1 system-ui;color:#effffc;letter-spacing:.02em}
+.v2-result .rr-top span{font:800 9px/1 system-ui;letter-spacing:.12em;color:var(--v2-gold);text-transform:uppercase}
+.v2-result .rr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.v2-result .rr-grid div{padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.055)}
+.v2-result .rr-grid small{display:block;font:800 7.5px/1 system-ui;letter-spacing:.14em;color:#8da7bd;text-transform:uppercase}
+.v2-result .rr-grid b{display:block;margin-top:3px;font:italic 900 15px/1 system-ui;color:#d9fff7}
+.v2-result .rr-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+
+/* ---------- mobile coach ---------- */
+#v2Coach{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-8px);z-index:7;display:none;align-items:center;gap:9px;width:max-content;max-width:min(92vw,430px);padding:8px 9px 8px 10px;border:1px solid rgba(125,255,223,.38);border-radius:14px;background:linear-gradient(115deg,rgba(8,27,36,.94),rgba(10,15,32,.95));box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 24px rgba(125,255,223,.08);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#v2Coach.on{display:flex;opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.v2-coach-ico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--v2-mint),var(--v2-cyan));color:#04212a;font-size:17px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.v2-coach-txt{min-width:0;line-height:1.2}
+.v2-coach-txt b{display:block;font:900 8px/1.2 system-ui;letter-spacing:.18em;color:var(--v2-mint);text-transform:uppercase;margin-bottom:2px}
+.v2-coach-txt span{display:block;font:800 11.5px/1.3 system-ui;color:#f1fffc}
+#v2CoachHelp{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid rgba(160,205,240,.24);background:rgba(11,22,39,.88);color:#d7eeff;font:900 13px/1 system-ui;cursor:pointer}
+.v2-kbd-inline{display:inline-block;padding:0 4px;border-radius:4px;background:rgba(125,255,223,.15);border:1px solid rgba(125,255,223,.24);font-size:10px;font-weight:900}
+
+/* ---------- mobile academy drill ---------- */
+#v2Drill{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9;display:none;width:min(345px,calc(100vw - 20px));padding:11px 12px;border:1px solid rgba(125,255,223,.4);border-radius:16px;background:linear-gradient(150deg,rgba(8,29,38,.95),rgba(8,13,28,.96));box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 28px rgba(125,255,223,.1);backdrop-filter:blur(8px)}
+#v2Drill.on{display:block}
+.v2-drill-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.v2-drill-head b{font:italic 900 13px/1 system-ui;color:#f3fffc;letter-spacing:.03em}
+.v2-drill-head span{font:800 8px/1 system-ui;letter-spacing:.14em;color:var(--v2-mint);text-transform:uppercase}
+.v2-drill-head button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(160,200,240,.22);background:rgba(10,20,36,.8);color:#d6ecff;font:900 12px/1 system-ui;cursor:pointer}
+.v2-drill-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.v2-drill-list li{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.035);font:700 10.5px/1.25 system-ui;color:#a9c2d6}
+.v2-drill-list li i{flex:0 0 auto;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(160,200,240,.35);font:900 9px/1 system-ui;font-style:normal;color:transparent}
+.v2-drill-list li.done{color:#eafffb;background:rgba(125,255,223,.09)}
+.v2-drill-list li.done i{background:var(--v2-mint);border-color:var(--v2-mint);color:#042028}
+.v2-drill-list li.next{border:1px solid rgba(125,255,223,.32);color:#f2fffc}
+.v2-drill-list li small{margin-left:auto;padding-left:6px;font:700 8px/1.2 system-ui;color:#7f9eb5;text-align:right}
+.v2-drill-done{margin-top:8px;padding-top:8px;border-top:1px solid rgba(125,255,223,.16);display:none}
+#v2Drill.complete .v2-drill-done{display:block}
+#v2Drill.complete .v2-drill-list{display:none}
+.v2-drill-done>p{margin:0 0 7px;font:800 11px/1.4 system-ui;color:#c9fff3}
+.v2-drill-done>p b{color:var(--v2-gold)}
+.v2-drill-actions{display:flex;gap:6px}
+.v2-drill-actions .v2-btn{flex:1;min-height:36px;padding:0 8px;font-size:9px}
+
+/* ---------- quick help sheet ---------- */
+#v2QuickHelp{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,13,.82);backdrop-filter:blur(8px)}
+#v2QuickHelp.open{display:flex;animation:v2Fade .18s ease both}
+.v2-help-card{width:min(520px,96vw);max-height:92dvh;overflow-y:auto;padding:18px;border:1px solid rgba(125,255,223,.34);border-radius:20px;background:linear-gradient(155deg,rgba(13,35,46,.985),rgba(6,11,22,.99));box-shadow:0 30px 90px rgba(0,0,0,.72)}
+.v2-help-card h3{margin:0 0 3px;font:italic 900 23px/1.05 system-ui;color:#f5fffd}
+.v2-help-card>p{margin:0 0 12px;font:600 11.5px/1.5 system-ui;color:#93b0c4}
+.v2-help-row{display:flex;align-items:center;gap:11px;padding:10px;margin-bottom:7px;border:1px solid rgba(150,195,230,.14);border-radius:13px;background:rgba(9,18,32,.7)}
+.v2-help-row .big{flex:0 0 auto;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,rgba(125,255,223,.2),rgba(79,216,255,.1));border:1px solid rgba(125,255,223,.3);font:900 17px/1 system-ui;color:#d8fff8}
+.v2-help-row b{display:block;font:900 11.5px/1.2 system-ui;color:#f2fffc;letter-spacing:.04em}
+.v2-help-row small{display:block;margin-top:3px;font:600 10.5px/1.4 system-ui;color:#94aec4}
+.v2-help-card .v2-btn{margin-top:5px}
+
+/* ---------- login 2.0 stamp ---------- */
+.v2-login-stamp{position:absolute;right:16px;top:14px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(125,255,223,.4);border-radius:999px;background:rgba(5,14,25,.78);color:#c4fff4;font:900 9px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px);pointer-events:none}
+.v2-login-stamp b{padding:2px 5px;border-radius:4px;background:linear-gradient(120deg,var(--v2-pink),#7a6bff);color:#fff;font-style:italic}
+
+/* ---------- easy mobile controls ---------- */
+@media (pointer:coarse){
+  #ctrlHint{display:none!important}
+}
+body.touch-device{--mcs:clamp(118px,min(35vw,33vh),186px)!important;--mcb:clamp(80px,min(25vw,24vh),124px)!important;--mcpad:max(16px,env(safe-area-inset-bottom,0px))!important;--mpside:max(14px,env(safe-area-inset-left,0px))!important;--mpright:max(12px,env(safe-area-inset-right,0px))!important}
+body.touch-device #ctrlHint{display:none!important}
+body.touch-device #mobileControls .touch-boostjump{display:none!important}
+body.touch-device #mobileControls .touch-actions{gap:clamp(12px,3.4vw,22px)!important;right:calc(var(--mpright) + 4px)!important;bottom:calc(var(--mcpad) + 4px)!important}
+body.touch-device #mobileControls .touch-actions button{border-width:2.5px!important;font-size:clamp(11px,2.8vw,14px)!important;letter-spacing:.08em!important}
+body.touch-device #mobileControls .touch-actions button i{font-size:clamp(19px,4.8vw,26px)!important;margin-bottom:1px}
+body.touch-device #mobileControls .touch-actions button small{display:block;margin-top:3px;font:800 clamp(7px,1.9vw,9px)/1.15 system-ui;letter-spacing:.04em;opacity:.8;white-space:nowrap}
+body.touch-device #mobileControls .touch-actions .touch-jump{width:calc(var(--mcb)*1.24)!important;height:calc(var(--mcb)*1.24)!important;background:radial-gradient(circle at 34% 24%,#a8dcff,#2f8cff 46%,#12509b 82%)!important;box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 0 6px rgba(79,216,255,.13),inset 0 3px 0 rgba(255,255,255,.4),inset 0 -12px 22px rgba(6,40,92,.65)!important}
+body.touch-device #mobileControls .touch-actions .touch-boost{width:var(--mcb)!important;height:var(--mcb)!important;background:radial-gradient(circle at 34% 24%,#ffd08f,#f07a1e 46%,#a83d00 84%)!important;box-shadow:0 12px 30px rgba(0,0,0,.65),0 0 0 6px rgba(255,95,216,.11),inset 0 3px 0 rgba(255,255,255,.4),inset 0 -12px 22px rgba(100,30,0,.65)!important}
+body.touch-device #mobileControls .touch-actions button.down{transform:scale(.9) translateY(2px)!important;filter:brightness(1.22)}
+body.touch-device #mobileControls .touch-cam{bottom:calc(var(--mcpad) + var(--mcb)*1.24 + 18px)!important;min-width:82px!important;height:36px!important;font-size:10px!important;border-radius:999px!important}
+body.touch-device #mobileControls .stick-wrap::before{content:'DRIVE';position:absolute;left:50%;top:min(22px,9%);transform:translateX(-50%);font:900 clamp(8px,2vw,10px)/1 system-ui;letter-spacing:.22em;color:#8edfff;text-shadow:0 2px 6px #000;pointer-events:none;z-index:2}
+body.touch-device #mobileControls .stick-wrap::after{content:'PUSH';position:absolute;left:50%;bottom:min(22px,9%);transform:translateX(-50%);font:800 clamp(7px,1.8vw,9px)/1 system-ui;letter-spacing:.18em;color:rgba(190,225,250,.6);text-shadow:0 2px 6px #000;pointer-events:none;z-index:2}
+body.touch-device #mobileControls #stickBase{background:radial-gradient(circle at 50% 36%,rgba(96,195,255,.2),rgba(4,10,22,.86) 72%)!important;border:2px solid rgba(130,215,255,.55)!important;box-shadow:0 12px 34px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 10px 28px rgba(0,0,0,.55)!important}
+body.touch-device #mobileControls #stickNub{background:radial-gradient(circle at 36% 28%,#f6fffd,#8ff5e2 34%,#27b8c9 78%,#0c6e85)!important;box-shadow:0 6px 20px rgba(0,0,0,.65),0 0 26px rgba(125,255,223,.4),inset 0 -6px 14px rgba(4,60,74,.7)!important}
+body.touch-device #mobileControls .stick-wrap.on #stickBase{border-color:#9dfff0!important;box-shadow:0 12px 36px rgba(0,0,0,.7),0 0 0 4px rgba(125,255,223,.14),inset 0 10px 28px rgba(0,0,0,.55)!important}
+body.touch-device.touch-left #mobileControls .touch-actions{right:auto!important;left:calc(var(--mpside) + 2px)!important}
+body.touch-device #pmBtn{background:rgba(5,14,26,.8)!important;border-color:rgba(125,255,223,.3)!important}
+body.touch-device #bx{border:1px solid rgba(125,255,223,.2);background:rgba(5,12,24,.75)}
+body.touch-device #bn{color:#eafffb}
+
+/* mobile HUD spacing */
+body.touch-device #v2Radar{width:82px;height:112px;left:8px;top:calc(62px + env(safe-area-inset-top,0px));border-radius:11px}
+body.touch-device #v2Speed{bottom:calc(env(safe-area-inset-bottom,0px) + 5px);padding:4px 9px;gap:4px}
+body.touch-device #v2Speed b{font-size:15px;min-width:28px}
+body.touch-device #v2Speed em{display:none}
+body.touch-device #v2Fx{top:calc(58px + env(safe-area-inset-top,0px));max-width:52vw;gap:4px}
+body.touch-device #v2Fx .fx{padding:4px 7px;font-size:7.5px}
+body.touch-device #v2Coach{top:calc(108px + env(safe-area-inset-top,0px));max-width:calc(100vw - 20px);padding:7px 8px}
+body.touch-device .v2-coach-txt span{font-size:11px}
+body.touch-device #v2Drill{top:calc(60px + env(safe-area-inset-top,0px));width:calc(100vw - 16px);max-width:370px}
+body.touch-device.v2-drilling #v2Radar,body.touch-device.v2-drilling #v2Fx,body.touch-device.v2-drilling #v2Coach{display:none!important}
+body.v2-paused #v2Drill,body.v2-paused #v2Coach,body.v2-paused #v2Radar,body.v2-paused #v2Fx,body.v2-paused #v2Speed{opacity:0!important;pointer-events:none!important}
+body.v2-drilling #v2Coach{display:none!important}
+body.v2-drilling #v2Radar,body.v2-drilling #v2Fx{display:none!important}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .v2-ladder{grid-template-columns:1fr}
+  .v2-powerlist{grid-template-columns:repeat(3,1fr)}
+  #mn{width:min(64vw,430px)}
+}
+@media (max-width:720px){
+  #v2Deck{padding:0}
+  .v2-shell{width:100vw;height:100dvh;max-height:none;border-radius:0;border-left:0;border-right:0}
+  .v2-top{padding:calc(14px + env(safe-area-inset-top,0px)) 13px 9px;gap:8px}
+  .v2-brand img{height:34px}
+  .v2-brand-txt b{font-size:15px}
+  .v2-brand-txt span{font-size:7px;letter-spacing:.17em}
+  .v2-wallet{gap:5px;flex:0 1 auto}
+  .v2-wallet span{padding:5px 7px;gap:4px}
+  .v2-wallet small{display:none}
+  .v2-wallet b{font-size:10.5px}
+  .v2-x{width:36px;height:36px;border-radius:10px}
+  .v2-tabs{padding:2px 10px 9px;gap:4px}
+  .v2-tab{min-height:38px;padding:0 11px;font-size:9px;letter-spacing:.09em}
+  .v2-tab i{font-size:12px}
+  .v2-body{padding:14px 12px calc(24px + env(safe-area-inset-bottom,0px))}
+  .v2-head h2{font-size:24px}
+  .v2-head p{font-size:11.5px}
+  .v2-quick{padding:14px;border-radius:16px}
+  .v2-quick h3{font-size:20px}
+  .v2-quick .v2-btn{margin-left:0;width:100%;min-height:48px}
+  .v2-modes{width:100%}
+  .v2-mode{flex:1 1 auto;min-height:42px;padding:0 9px;font-size:9.5px}
+  .v2-grid{grid-template-columns:1fr;gap:10px}
+  .v2-card{padding:14px}
+  .v2-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .v2-item{padding:10px}
+  .v2-btn{min-height:46px;font-size:10px}
+  .v2-btn.sm{min-height:38px}
+  .v2-trial{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:11px}
+  .v2-trial .tic{width:34px;height:34px;font-size:15px}
+  .v2-trial .rw{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .v2-trial .rw small{margin:0}
+  .v2-trial .v2-btn{grid-column:1 / -1;width:100%}
+  .v2-rank-hero{padding:14px;gap:12px;flex-wrap:wrap}
+  .v2-rank-ring{width:74px;height:74px}
+  .v2-rank-ring b{font-size:12px}
+  .v2-rank-hero .v2-btn{width:100%}
+  .v2-rank-hero> div:last-child{flex:1 1 190px}
+  .v2-coach-cta{padding:14px}
+  .v2-coach-cta .v2-btn{width:100%}
+  .v2-result .rr-grid{grid-template-columns:repeat(3,1fr)}
+  #v2Coach{width:calc(100vw - 20px)}
+  #news.v2-news{display:none}
+  #mn{width:min(88vw,430px);max-height:calc(100dvh - 70px)}
+  .v2-seasonbar .chip:nth-of-type(n+3){display:none}
+  .brand .v2-ver{font-size:9px;padding:3px 7px}
+}
+@media (max-height:700px) and (min-width:721px){
+  .v2-top{padding:12px 20px 8px}
+  .v2-tabs{padding-bottom:8px}
+  .v2-body{padding-top:13px}
+}
+@media (max-height:600px) and (orientation:landscape){
+  .v2-shell{grid-template-rows:auto auto minmax(0,1fr)}
+  .v2-top{padding:8px 14px 5px}
+  .v2-tabs{padding-bottom:6px}
+  .v2-body{padding:10px 14px 16px}
+  .v2-head{margin-bottom:8px}
+  .v2-quick{padding:11px 13px;margin-bottom:9px}
+  .v2-quick p{display:none}
+  body.touch-device{--mcs:clamp(94px,min(24vw,31vh),132px)!important;--mcb:clamp(64px,min(16vw,21vh),92px)!important}
+  body.touch-device #mobileControls .touch-cam{bottom:calc(var(--mcpad) + var(--mcb)*1.24 + 10px)!important;height:30px!important;min-width:70px!important}
+  body.touch-device #v2Coach{top:calc(50px + env(safe-area-inset-top,0px));max-width:min(62vw,420px);padding:5px 7px}
+  body.touch-device .v2-coach-ico{width:28px;height:28px;font-size:14px}
+  body.touch-device #v2Fx .fx{padding:3px 6px;font-size:7px}
+  #v2Drill{top:calc(48px + env(safe-area-inset-top,0px));width:min(330px,52vw)}
+  .v2-drill-list li{padding:3px 5px;font-size:9.5px}
+}
+@media (max-width:380px){
+  .v2-brand-txt span{display:none}
+  .v2-tab{padding:0 9px;font-size:8.5px}
+  .v2-tab i{display:none}
+  .v2-seasonbar .chip{display:none}
+}
+
+/* ---------- motion ---------- */
+@keyframes v2Pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@keyframes v2Glow{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(255,95,216,.22)}50%{box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px rgba(255,95,216,.4)}}
+@keyframes v2Fade{from{opacity:0}to{opacity:1}}
+@keyframes v2In{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .mi.v2-ops,.v2-seasonbar .lab::before{animation:none!important}
+  #v2Deck.open,.v2-pane,.v2-result.on,#v2Drill.on,.v2-help-card{animation:none!important}
+}
+
+@media (max-width:700px){#v2RankChip{display:none}}
+
+</style>
+
+<style id="v2-style-tail">
+#v2Deck,#v2Deck *,#v2Drill,#v2Drill *,#v2Coach,#v2Coach *,#v2QuickHelp,#v2QuickHelp *,#v2Fx *,#v2Speed *,.v2-result,.v2-result *,.v2-seasonbar *,.v2-login-stamp{box-sizing:border-box}
+
+/* 2.0 responsive polish (after the 2.0 skin so it wins the cascade) */
+@media (max-height:820px) and (min-width:701px){
+  #mn{max-height:calc(100dvh - 74px)}
+  .mi i{padding:7px 16px;font-size:14.5px}
+  .mi{margin-bottom:3px}
+  #op{margin-bottom:7px;font-size:12.5px;line-height:1.45}
+  .v2-seasonbar{margin-bottom:7px}
+  .brand{margin-bottom:5px}
+  #ds{margin-top:8px;font-size:11.5px}
+  .menu-label{margin-top:5px;margin-bottom:2px}
+}
+.v2-quick-meta>span{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1px solid rgba(165,205,240,.2);border-radius:9px;background:rgba(6,14,27,.7);color:#b9d0e4;font:900 10px/1 system-ui;letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:720px){
+  .v2-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:2px 10px 10px}
+  .v2-tab{justify-content:center;min-width:0;padding:0 6px;min-height:38px;font-size:8.8px;letter-spacing:.06em;white-space:nowrap}
+  .v2-tab i{font-size:12px}
+  .v2-quick-meta>span{min-height:36px;padding:0 9px;font-size:9px}
+}
+@media (max-width:380px){
+  .v2-tab{font-size:8.2px;letter-spacing:.03em;padding:0 3px}
+  .v2-tab i{display:inline}
+}
+@media (max-width:700px){#v2RankChip{display:none}}
+
+@media (max-width:720px){
+  .v2-wallet .rank{display:none}
+  .v2-wallet{flex-wrap:nowrap;gap:4px}
+}
+@media (max-width:520px){
+  body.touch-device #v2Coach{top:calc(180px + env(safe-area-inset-top,0px))}
+}
+
+/* ================= 2.0 Visuals toggle (body.vfx-on) ================= */
+body.vfx-on > canvas { filter: saturate(1.12) contrast(1.1) brightness(.95); }
+body.vfx-on::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:4; background:radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(2,6,14,.55) 100%); }
+body.vfx-on .mi.prime, body.vfx-on .mi.v2-ops { box-shadow:0 0 0 1px rgba(140,240,255,.32), 0 10px 34px rgba(20,180,255,.22), inset 0 1px 0 rgba(255,255,255,.25); }
+body.vfx-on .mi.prime > i, body.vfx-on .mi.v2-ops > i { position:relative; overflow:hidden; }
+body.vfx-on .mi.prime > i::after, body.vfx-on .mi.v2-ops > i::after { content:""; position:absolute; top:0; bottom:0; width:42%; left:-60%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform:skewX(-18deg); animation:v2Sweep 4.6s ease-in-out infinite; pointer-events:none; }
+body.vfx-on .v2-btn { position:relative; overflow:hidden; box-shadow:0 6px 20px rgba(10,160,255,.18), inset 0 1px 0 rgba(255,255,255,.22); }
+body.vfx-on .v2-btn::after { content:""; position:absolute; top:0; bottom:0; width:36%; left:-55%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.3), transparent); transform:skewX(-18deg); animation:v2Sweep 5.2s ease-in-out infinite; pointer-events:none; }
+body.vfx-on .v2-card, body.vfx-on .v2-item, body.vfx-on .v2-trial, body.vfx-on .v2-rank-hero { transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+body.vfx-on .v2-card:hover, body.vfx-on .v2-item:hover, body.vfx-on .v2-trial:hover, body.vfx-on .v2-rank-hero:hover { transform:translateY(-2px); box-shadow:0 14px 34px rgba(0,0,0,.35), 0 0 0 1px rgba(120,230,255,.28); }
+body.vfx-on #v2Deck { box-shadow:0 24px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(120,230,255,.14), inset 0 1px 0 rgba(255,255,255,.08); }
+body.vfx-on .v2-head h2 { text-shadow:0 0 22px rgba(90,220,255,.28); }
+body.vfx-on #v2Result { box-shadow:0 24px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(120,230,255,.22), inset 0 1px 0 rgba(255,255,255,.1); }
+body.vfx-on .v2-wallet { box-shadow:0 8px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08); }
+@keyframes v2Sweep { 0%,55%{left:-60%} 85%,100%{left:130%} }
+@media (prefers-reduced-motion: reduce) { body.vfx-on .mi.prime > i::after, body.vfx-on .mi.v2-ops > i::after, body.vfx-on .v2-btn::after { animation:none; display:none; } }
+@media (max-width:760px) { body.vfx-on > canvas { filter:none; } }
+
+/* ================= 2.0.0 UI overhaul: login ================= */
+.v2-login-stamp{right:max(14px,3vw);top:max(12px,3vh);padding:7px 11px;border-color:rgba(255,216,107,.3);background:rgba(5,12,22,.68);color:#d9fff7;letter-spacing:.16em}
+.v2-login-stamp b{padding:3px 6px;border-radius:5px;background:linear-gradient(100deg,#ffe9a8,#ffd05a);color:#1a1206;font-style:italic}
+#login{background:radial-gradient(circle at 80% 8%,rgba(255,150,60,.12),transparent 40%),radial-gradient(circle at 12% 90%,rgba(47,140,255,.18),transparent 44%),radial-gradient(circle at 50% 42%,rgba(125,255,223,.06),transparent 46%),linear-gradient(165deg,#0b1628 0%,#060b15 52%,#03060d 100%)}
+#login::after{content:'';position:absolute;inset:-18%;pointer-events:none;background:linear-gradient(116deg,transparent 30%,rgba(125,255,223,.05) 41%,transparent 50%),linear-gradient(116deg,transparent 58%,rgba(255,170,90,.045) 67%,transparent 76%);mix-blend-mode:screen}
+#login .lg-tint{background:radial-gradient(ellipse at 50% 46%,transparent 34%,rgba(1,4,10,.72) 100%)}
+#login .lg-brandbar{position:fixed;left:50%;top:max(14px,2.6vh);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:11px;padding:8px 13px 8px 9px;border:1px solid rgba(150,190,230,.16);border-radius:14px;background:rgba(5,11,22,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#login .lg-brandbar img{width:36px;height:36px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+#login .lg-brandbar div{display:grid;gap:4px;line-height:1}
+#login .lg-brandbar b{font:italic 900 15px/1 system-ui;letter-spacing:.06em;color:#f2fbff}
+#login .lg-brandbar span{font:800 7.5px/1 system-ui;letter-spacing:.24em;color:#7dffdf}
+#login .lg-brandbar em{font:900 9px/1 system-ui;font-style:normal;letter-spacing:.08em;padding:4px 7px;border-radius:999px;border:1px solid rgba(255,216,107,.34);background:rgba(255,216,107,.1);color:#ffd86b}
+#login .lg-back{border-color:rgba(150,190,230,.2);background:rgba(5,11,22,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 26px rgba(0,0,0,.45);transition:background .15s,border-color .15s}
+#login .lg-back:hover{background:rgba(125,255,223,.14);border-color:rgba(125,255,223,.5)}
+#login .lg-card{width:min(92vw,480px);background:linear-gradient(168deg,rgba(22,36,58,.92),rgba(8,15,28,.96) 56%,rgba(4,8,16,.98));border:1px solid rgba(150,190,230,.24);border-radius:18px;box-shadow:0 44px 120px rgba(0,0,0,.85),0 0 0 1px rgba(125,255,223,.07),inset 0 1px 0 rgba(255,255,255,.1),0 0 80px rgba(47,140,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#login .lg-card::before{height:2px;background:linear-gradient(90deg,#4fd8ff,#7dffdf 40%,#ffd86b 74%,#ff8a1f)}
+#login .lg-head{background:linear-gradient(120deg,rgba(36,58,88,.55),rgba(10,18,32,.15));border-bottom:1px solid rgba(150,190,230,.12);padding:20px 24px 16px;border-radius:18px 18px 0 0}
+#login .lg-kicker{color:#7dffdf;letter-spacing:.32em;margin-bottom:6px}
+#login .lg-head h1{font:italic 900 29px/1 system-ui;letter-spacing:.005em;background:linear-gradient(92deg,#ffffff,#cdf2ff 55%,#9fe9d8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-right:.08em}
+#login .lg-plus{width:40px;height:40px;border-radius:12px;border-color:rgba(150,190,230,.24);background:rgba(125,255,223,.08);color:#d9fff7}
+#login .lg-plus:hover{background:rgba(125,255,223,.18);border-color:rgba(125,255,223,.5)}
+#login .lg-body{padding:20px 24px 24px;gap:12px}
+#login .lg-input{border-radius:10px;border:1px solid rgba(135,175,220,.26);background:rgba(5,11,22,.8);padding:14px 16px;box-shadow:inset 0 2px 10px rgba(0,0,0,.45);transition:border-color .15s,box-shadow .15s}
+#login .lg-input:focus{border-color:#7dffdf;box-shadow:0 0 0 3px rgba(125,255,223,.14),inset 0 2px 10px rgba(0,0,0,.5)}
+#login .lg-input::placeholder{color:#6e85a6}
+#login .lg-eye{bottom:5px;border-radius:8px;border-color:rgba(135,175,220,.26);background:rgba(18,32,54,.9)}
+#login .lg-eye:hover{background:rgba(30,52,84,.95);border-color:#7dffdf}
+#login .lg-check{color:#b3c6dc}
+#login .lg-check input{accent-color:#19b9a4}
+#login .lg-link{color:#9fe9dc}
+#login .lg-link:hover{color:#eafffb}
+#login .lg-divider{background:linear-gradient(90deg,transparent,rgba(150,190,230,.22),transparent)}
+#login .lg-note{color:#8ba2bf}
+#login .lg-msg{color:#ffb066}
+#login .lg-primary{background:linear-gradient(100deg,#effffb,#a9f3e6 48%,#74d9ff);color:#031820;min-height:58px;font-size:22px;letter-spacing:.12em;filter:drop-shadow(0 6px 0 rgba(2,5,12,.9));box-shadow:0 0 30px rgba(125,255,223,.12)}
+#login .lg-primary:hover{filter:brightness(1.04) drop-shadow(0 6px 0 rgba(2,5,12,.9))}
+#login .lg-primary:active{transform:translateY(3px);filter:drop-shadow(0 2px 0 rgba(2,5,12,.9))}
+#login .lg-primary::after{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%)}
+#login .lg-second{border-color:rgba(150,190,230,.24);background:rgba(7,14,26,.82);min-height:48px;letter-spacing:.12em}
+#login .lg-second:hover{background:rgba(125,255,223,.1);border-color:rgba(125,255,223,.45);color:#eafffb}
+#login .lg-character::before{width:clamp(220px,30vw,380px);height:clamp(54px,7.6vw,92px);background:radial-gradient(ellipse at 50% 50%,rgba(125,255,223,.22),rgba(79,216,255,.12) 46%,rgba(255,150,60,.06) 64%,transparent 78%);filter:blur(7px)}
+#login .lg-character canvas{filter:drop-shadow(0 24px 30px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(79,216,255,.14))}
+#login .lg-character p{border-radius:999px;border-color:rgba(125,255,223,.24);background:rgba(7,14,26,.82);color:#9fe9dc;padding:7px 16px}
+#login .lg-perks{background:rgba(125,255,223,.05);border-color:rgba(150,190,230,.16);border-radius:10px}
+#login .lg-perks h4{color:#7dffdf}
+#login .lg-perks b{color:#ffd86b}
+#login .lg-acc{border-radius:12px;background:linear-gradient(168deg,rgba(24,40,64,.9),rgba(8,15,28,.95));border-color:rgba(150,190,230,.2)}
+#login .lg-acc:hover{background:linear-gradient(168deg,rgba(32,58,88,.95),rgba(10,20,36,.98));border-color:rgba(125,255,223,.55)}
+#login .lg-acc.cur{border-color:#ffd86b;box-shadow:0 0 0 1px rgba(255,216,107,.3),0 0 26px rgba(255,170,60,.16),0 4px 0 rgba(3,6,14,.75)}
+#login .lg-avatar{box-shadow:inset 0 0 0 2px rgba(125,255,223,.34)}
+#login .lg-logo{filter:drop-shadow(0 10px 26px rgba(0,0,0,.65))}
+#login .lg-splash{background:radial-gradient(circle at 50% 26%,#12294a,#081221 54%,#03060d 100%)}
+#login .lg-splash img{filter:drop-shadow(0 16px 36px rgba(0,0,0,.75)) drop-shadow(0 0 38px rgba(79,216,255,.18))}
+#login .lg-bar{background:rgba(5,11,22,.9);border-color:rgba(150,190,230,.2)}
+#login .lg-bar i{background:linear-gradient(90deg,#2f8cff,#7dffdf 62%,#ffd86b)}
+#login .lg-splash p{color:#9fe9dc}
+#login .lg-splash .lg-sub{color:#6f88a8}
+@media(max-width:860px){
+ #login .lg-brandbar{display:none}
+ #login .lg-card{width:min(94vw,440px)}
+ #login .lg-head{padding:16px 18px 13px}
+ #login .lg-body{padding:16px 16px 20px;gap:10px}
+}
+@media(max-width:420px){
+ #login .lg-head{padding:14px 16px 12px}
+ #login .lg-head h1{font-size:24px}
+ #login .lg-body{padding:15px 15px 18px;gap:10px}
+}
+@media(max-height:560px){
+ #login .lg-card{width:min(94vw,450px)}
+ #login .lg-head{padding:11px 18px 9px}
+ #login .lg-body{padding:12px 16px 14px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){#login::after{display:none}}
+
+/* ================= 2.0.0 UI overhaul: main menu ================= */
+#ov{background:radial-gradient(ellipse at 80% 16%,rgba(79,216,255,.09),transparent 44%),radial-gradient(ellipse at 10% 90%,rgba(255,95,216,.05),transparent 40%),linear-gradient(180deg,rgba(2,6,14,.95) 0%,rgba(2,6,14,.38) 24%,rgba(2,6,14,.04) 48%,rgba(2,6,14,.5) 100%),linear-gradient(90deg,rgba(2,6,14,.95) 0%,rgba(2,6,14,.74) 24%,rgba(2,6,14,.18) 50%,rgba(2,6,14,.34) 72%,rgba(2,6,14,.82) 100%)}
+#mn{box-sizing:border-box;width:min(37vw,436px);max-height:calc(100dvh - 92px);padding:20px 20px 16px;border:1px solid rgba(150,195,235,.15);border-radius:22px;background:linear-gradient(165deg,rgba(11,22,39,.8),rgba(4,9,18,.88));box-shadow:0 34px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(125,255,223,.04);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.brand{align-items:center;gap:10px;margin:0 0 10px}
+.brand-logo{height:clamp(52px,8.4vh,84px);filter:drop-shadow(0 8px 20px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(79,216,255,.12))}
+.brand .v2-brandname{display:grid;gap:5px;min-width:0;line-height:1;margin-right:auto}
+.brand .v2-brandname b{font:italic 900 clamp(20px,2.1vw,27px)/1 system-ui;letter-spacing:.01em;background:linear-gradient(92deg,#ffffff,#c9f4ff 55%,#9fe9d8);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-right:.08em;white-space:nowrap}
+.brand .v2-brandname small{font:800 8px/1 system-ui;letter-spacing:.24em;text-transform:uppercase;color:#7dffdf;white-space:nowrap}
+.brand .v2-ver{margin:0 0 0 0;align-self:center;padding:5px 9px;border-color:rgba(125,255,223,.42);background:rgba(8,22,34,.72);box-shadow:0 0 16px rgba(125,255,223,.1)}
+#ov.res .brand .v2-brandname{display:none}
+#ov.res .brand .v2-ver{margin:0 0 0 auto}
+#op{margin:0 0 12px;font-size:13px;line-height:1.5;color:rgba(196,218,240,.78);max-width:380px}
+.v2-seasonbar{gap:5px;margin:0 0 12px}
+.v2-seasonbar .lab{padding:5px 10px;border-radius:999px;border-color:rgba(125,255,223,.28);background:rgba(8,22,34,.7);font-size:8.5px;letter-spacing:.16em}
+.v2-seasonbar .lab::before{width:5px;height:5px}
+.v2-seasonbar .chip{padding:5px 9px;border-radius:999px;border-color:rgba(160,190,230,.16);background:rgba(8,16,30,.6);font-size:8px;letter-spacing:.14em;color:#9db6d0}
+.menu-label{margin:13px 0 7px;gap:8px;font-size:8.5px;letter-spacing:.28em;color:#7e9cbe}
+.menu-label::after{background:linear-gradient(90deg,rgba(125,255,223,.28),transparent)}
+#mn>.mi{margin-bottom:5px;border-radius:7px}
+.mi{background:linear-gradient(95deg,rgba(15,28,49,.92),rgba(7,14,27,.88));box-shadow:inset 0 0 0 1px rgba(165,205,245,.08),inset 3px 0 0 rgba(125,255,223,.26);transform:skewX(-12deg);transition:background .16s,transform .16s,color .16s,box-shadow .16s}
+.mi i{transform:skewX(12deg);padding:10px 16px;letter-spacing:.12em}
+.mi b{color:#8fd9e6;font-size:11px;letter-spacing:.09em}
+.mi:hover,.mi:focus-visible{background:linear-gradient(95deg,#d8fff8,#8fe9f5 60%,#6fd2ff);color:#03121c;transform:skewX(-12deg) translateX(5px);box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 24px rgba(125,255,223,.2)}
+.mi:hover b,.mi:focus-visible b{color:#0a3f48}
+@keyframes menuItemIn{from{opacity:0;transform:translate3d(-16px,7px,0) skewX(-12deg)}to{opacity:1;transform:translate3d(0,0,0) skewX(-12deg)}}
+.mi.prime{background:linear-gradient(100deg,#f1fffc,#b6f3ea 46%,#86d9ff);color:#031a22;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.22),0 0 34px rgba(125,255,223,.14);animation:none}
+.mi.prime i{padding-left:34px;color:#031a22}
+.mi.prime b{color:#0b4e5b}
+.mi.prime::before{background:#0a8f83;box-shadow:0 0 10px #2ad6c4;transform:skewX(12deg)}
+.mi.prime:hover,.mi.prime:focus-visible{background:linear-gradient(100deg,#ffffff,#c9f8f1 46%,#9be4ff);color:#031a22}
+.mi.prime:hover b,.mi.prime:focus-visible b{color:#0b4e5b}
+.mi.v2-ops{background:linear-gradient(100deg,rgba(22,44,66,.96),rgba(10,23,40,.96) 55%,rgba(30,22,48,.96));color:#eafcff;box-shadow:inset 0 0 0 1px rgba(125,255,223,.32),inset 3px 0 0 #ffd86b,0 10px 30px rgba(0,0,0,.35);animation:none}
+.mi.v2-ops i{padding-left:34px;color:#eafcff}
+.mi.v2-ops::before{background:#ffd86b;border-radius:2px;transform:rotate(45deg) skewX(12deg);box-shadow:0 0 12px rgba(255,216,107,.8)}
+.mi.v2-ops b{color:#1a1206;background:linear-gradient(100deg,#ffe9a8,#ffd05a);padding:4px 8px;border-radius:5px;letter-spacing:.08em}
+.mi.v2-ops:hover,.mi.v2-ops:focus-visible{background:linear-gradient(100deg,#d8fff8,#8fe9f5 60%,#6fd2ff);color:#03121c;box-shadow:0 10px 28px rgba(0,0,0,.4),0 0 24px rgba(125,255,223,.2)}
+.mi.v2-ops:hover b,.mi.v2-ops:focus-visible b{color:#1a1206}
+#ds{margin:13px 0 0;padding-top:11px;border-top:1px solid rgba(150,195,235,.12);font-size:12px;line-height:1.5;color:rgba(180,206,232,.62);max-width:360px}
+#ft{background:linear-gradient(0deg,rgba(2,6,14,.98),rgba(2,6,14,.66) 72%,rgba(2,6,14,0));border-top-color:rgba(150,195,235,.1)}
+.wel{color:rgba(196,218,240,.55);letter-spacing:.26em}
+.hint{color:rgba(180,206,232,.55)}
+#v2RankChip{border-color:rgba(125,255,223,.24);background:rgba(6,14,27,.82);color:#b6eadd}
+#ft .prof{border-radius:12px;border-color:rgba(125,255,223,.18);background:linear-gradient(145deg,rgba(16,30,50,.9),rgba(5,12,24,.92));box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#news.v2-news{width:min(30vw,384px);border-radius:18px;border-color:rgba(150,195,235,.18);background:linear-gradient(168deg,rgba(14,30,44,.9) 0%,rgba(7,15,27,.94) 46%,rgba(4,9,17,.97) 100%);box-shadow:0 34px 100px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(125,255,223,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#news.v2-news .nb{background:linear-gradient(90deg,rgba(18,48,58,.85),rgba(8,16,28,.35));border-bottom-color:rgba(125,255,223,.14);padding:12px 18px}
+#news.v2-news h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.01em;background:linear-gradient(96deg,#f4fffd,#93f7e4 46%,#ffa6ea 92%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#news.v2-news .nlead{color:rgba(200,224,240,.74);line-height:1.55}
+#news.v2-news .nsec h3{color:#d6fff8;letter-spacing:.16em}
+#news.v2-news .v2-newsgrid{gap:7px;margin:10px 0 6px}
+#news.v2-news .v2-newsgrid b{padding:9px 10px;border-radius:8px;border-color:rgba(125,255,223,.12);background:linear-gradient(120deg,rgba(125,255,223,.07),rgba(79,216,255,.03));transition:border-color .16s,background .16s,transform .16s}
+#news.v2-news .v2-newsgrid b:hover{border-color:rgba(125,255,223,.34);background:linear-gradient(120deg,rgba(125,255,223,.13),rgba(79,216,255,.06));transform:translateY(-1px)}
+@media (max-width:760px){
+ #mn{padding:14px 12px 10px;border-radius:18px}
+ #mn>.mi{margin-bottom:4px}
+ .brand-logo{height:52px}
+ #op{font-size:12.5px;margin-bottom:9px}
+ .v2-seasonbar{margin-bottom:9px}
+ #ds{margin-top:10px;padding-top:9px;font-size:11.5px}
+ #news.v2-news{width:auto;border-radius:16px}
+}
+@media (max-width:420px){
+ .brand .v2-ver{display:none}
+ .brand-logo{height:48px}
+ .brand .v2-brandname b{font-size:19px}
+}
+#login .lg-beat i{opacity:.32;background:linear-gradient(180deg,#7dffdf,#2f8cff)}
+/* ===== Arena Tour + Photo Mode ===== */
+.v2-card.v2-tour{grid-column:1/-1;background:linear-gradient(135deg,rgba(34,29,15,.94),rgba(8,17,28,.96));border-color:rgba(255,216,107,.28)}
+.v2-card.v2-tour .v2-tag{background:rgba(255,216,107,.16);border-color:rgba(255,216,107,.36);color:#ffe49a}
+.v2-tour-stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:2px}
+.v2-tour-stop{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border:1px solid rgba(150,195,230,.14);border-radius:11px;background:rgba(255,255,255,.035);min-width:0}
+.v2-tour-stop i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.08);color:#9eb8ce;font:900 9px/1 system-ui;margin-bottom:2px}
+.v2-tour-stop b{font:800 10.5px/1.25 system-ui;color:#e8f4ff;overflow-wrap:anywhere}
+.v2-tour-stop small{font:600 8.5px/1.4 system-ui;color:#86a6bd}
+.v2-tour-stop.next{border-color:rgba(255,216,107,.5);background:rgba(255,216,107,.07);box-shadow:0 0 0 1px rgba(255,216,107,.12)}
+.v2-tour-stop.next i{background:#ffd86b;color:#2a1c00}
+.v2-tour-stop.done{border-color:rgba(125,255,223,.35);background:rgba(125,255,223,.06)}
+.v2-tour-stop.done i{background:#7dffdf;color:#03212a}
+.v2-tour-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.v2-tour-actions>span{font:600 10.5px/1.5 system-ui;color:#96b1c8}
+.v2-tour-actions .v2-tour-done{color:#7dffdf;font-weight:800}
+@media (max-width:760px){.v2-tour-stops{grid-template-columns:repeat(2,minmax(0,1fr))}.v2-tour-actions .v2-btn{width:100%}}
+@media (prefers-reduced-motion:reduce){#login::after{display:none}}
+body.photo-mode #hud,body.photo-mode #bx,body.photo-mode #v2Radar,body.photo-mode #v2Speed,body.photo-mode #v2Coach,body.photo-mode #v2Drill,body.photo-mode #ctrlHint,body.photo-mode #mobileControls,body.photo-mode #v2Fx,body.photo-mode #ov,body.photo-mode #pmBtn,body.photo-mode #inviteToast,body.photo-mode #msg{display:none!important}
+</style>
+</head><body>
 <div id="hud">
   <div class="sc" style="--t:var(--bl)"><em>BLUE</em><b id="sb">0</b></div>
   <div id="tm">5:00</div>
@@ -1354,7 +2020,7 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 <div id="lockerPanel"><div class="feature-wrap"><div class="feature-head"><h2>🔧 THE LOCKER</h2><button id="lockerClose">CLOSE ✕</button></div><p class="feature-muted">Build your own look. Your selections save automatically.</p><div class="feature-grid"><div class="feature-card"><strong>Base Sod</strong><p id="lockerSodName">Classic</p><div class="feature-actions"><button id="sodPrev">◀</button><button id="sodNext">▶</button></div></div><div class="feature-card"><strong>Hat</strong><p id="lockerHatName">None</p><div class="feature-actions"><button id="hatPrev">◀</button><button id="hatNext">▶</button></div></div><div class="feature-card"><strong>Car Model</strong><p id="lockerCarName">Street Racer</p><div class="feature-actions"><button id="carPrev">◀</button><button id="carNext">▶</button></div></div><div class="feature-card"><strong>Car Decal</strong><p id="lockerDecalName">Classic Stripe</p><div class="feature-actions"><button id="decalPrev">◀</button><button id="decalNext">▶</button></div></div></div><p id="lockerNotice" class="feature-muted">Some cosmetics unlock through the League Pass.</p><button id="lockerPass">VIEW LEAGUE PASS</button></div></div>
 <div id="passPanel"><div class="feature-wrap bp-wrap">
  <div class="bp-top">
-  <div class="bp-title"><span class="bp-season">SEASON 01 · TURF WARS</span><h2>SOD LEAGUE <em>PASS</em></h2></div>
+  <div class="bp-title"><span class="bp-season">SEASON 02 · TURF STORM</span><h2>SOD LEAGUE <em>PASS</em></h2></div>
   <div class="bp-tierchip"><small>TIER</small><b id="passTierBig">1</b><span>OF 30</span></div>
  </div>
  <div class="bp-stats"><b id="passLevel">TIER 1 / 30</b><b id="passTokens">◆ 0</b><b id="passXP">0 XP</b></div>
@@ -1374,6 +2040,7 @@ html.sod-booting #ov,html.sod-booting #hud,html.sod-booting #lob,html.sod-bootin
 <div id="login" role="dialog" aria-label="Sod League account">
  <div class="lg-tint" aria-hidden="true"></div>
  <div class="lg-glow" id="lgGlow" aria-hidden="true"></div>
+ <div class="lg-brandbar" aria-hidden="true"><img src="assets/logo.png" alt=""><div><b>SOD LEAGUE</b><span>SEASON 02 · TURF STORM</span></div><em>v2.0.0</em></div>
  <button class="lg-back" id="lgBack" aria-label="Back">&#8592;</button>
  <div class="lg-stage">
   <div class="lg-character"><canvas id="lgSod" width="512" height="700"></canvas><p id="lgSodName">Classic</p></div>
@@ -1389,11 +2056,11 @@ const MAP_PROFILES={1:{x:.56,z:.58,name:'Compact'},2:{x:.56,z:.58,name:'Compact'
 // Arena looks. They only change turf, markings, sky, fog, lighting and boost
 // pads. Arena size and gameplay are untouched.
 const MAP_THEMES=[
- {id:'stadium',name:'League Stadium',sub:'Classic night turf',turf:[0x2e8a4e,0x227a3f],line:0xffffff,sky:['#050817','#16224e','#2c3a72','#46548f'],fog:0x23305a,hemi:[0xdbe8ff,0x1a2438],sun:0xfff4e0,glass:0x9bdcff,padBig:0xffc94a,padSmall:0xffb020},
- {id:'frost',name:'Frost Dome',sub:'Icy blue rink',turf:[0xa9c9dc,0x93b6cb],line:0xf4fdff,sky:['#020912','#082438','#0f3d54','#2e7d97'],fog:0x123143,hemi:[0xdcf4ff,0x0d1c28],sun:0xeaf7ff,glass:0xc9f0ff,padBig:0x8ff6ff,padSmall:0x4fd8ff},
- {id:'dust',name:'Sunset Dust',sub:'Desert bowl',turf:[0xc79a58,0xb0854a],line:0xfff1cf,sky:['#170d22','#4d2036','#a04f36','#f5a353'],fog:0x6c3630,hemi:[0xffdcb0,0x3a2416],sun:0xffd39a,glass:0xffcf9a,padBig:0xffd05a,padSmall:0xff9a2e},
- {id:'neon',name:'Neon Grid',sub:'Midnight synthwave',turf:[0x22315a,0x18234a],line:0x67f7ff,sky:['#04030d','#100a2b','#2a1046','#5c1a63'],fog:0x180d2c,hemi:[0xbfaaff,0x120a20],sun:0xcdbcff,glass:0xd07bff,padBig:0xff54d8,padSmall:0x8a63ff},
- {id:'jungle',name:'Jungle Bowl',sub:'Rainforest pitch',turf:[0x3a9e46,0x2c8a3a],line:0xf2ffe0,sky:['#03110e','#0a2a22','#134a35','#2f7a4a'],fog:0x123527,hemi:[0xd8ffcf,0x0a1a10],sun:0xf1ffd8,glass:0xa9ffcf,padBig:0xffe066,padSmall:0x7dff9a}
+ {id:'stadium',name:'League Stadium',sub:'Floodlit finals · gold gates',turf:[0x2e8a4e,0x227a3f],line:0xffffff,sky:['#050817','#16224e','#2c3a72','#46548f'],fog:0x23305a,hemi:[0xdbe8ff,0x1a2438],sun:0xfff4e0,glass:0x9bdcff,frame:0x8fd0ff,frameGlow:0x234b68,padBig:0xffc94a,padSmall:0xffb020},
+ {id:'frost',name:'Frost Dome',sub:'Ice spires · snowfall',turf:[0xa9c9dc,0x93b6cb],line:0xf4fdff,sky:['#020912','#082438','#0f3d54','#2e7d97'],fog:0x123143,hemi:[0xdcf4ff,0x0d1c28],sun:0xeaf7ff,glass:0xc9f0ff,frame:0xdaf5ff,frameGlow:0x2a6385,padBig:0x8ff6ff,padSmall:0x4fd8ff},
+ {id:'dust',name:'Sunset Dust',sub:'Red mesas · low desert sun',turf:[0xc79a58,0xb0854a],line:0xfff1cf,sky:['#170d22','#4d2036','#a04f36','#f5a353'],fog:0x6c3630,hemi:[0xffdcb0,0x3a2416],sun:0xffd39a,glass:0xffcf9a,frame:0xffc98a,frameGlow:0x5a2a12,padBig:0xffd05a,padSmall:0xff9a2e},
+ {id:'neon',name:'Neon Grid',sub:'Synthwave skyline · laser gates',turf:[0x2b3f78,0x1d2c60],line:0x67f7ff,sky:['#04030d','#100a2b','#2a1046','#5c1a63'],fog:0x180d2c,hemi:[0xbfaaff,0x120a20],sun:0xcdbcff,glass:0xd07bff,frame:0xff7be2,frameGlow:0x54105e,padBig:0xff54d8,padSmall:0x8a63ff},
+ {id:'jungle',name:'Jungle Bowl',sub:'Temple ruins · canopy & fireflies',turf:[0x3a9e46,0x2c8a3a],line:0xf2ffe0,sky:['#03110e','#0a2a22','#134a35','#2f7a4a'],fog:0x123527,hemi:[0xd8ffcf,0x0a1a10],sun:0xf1ffd8,glass:0xa9ffcf,frame:0xa9f0b4,frameGlow:0x1c4a26,padBig:0xffe066,padSmall:0x7dff9a}
 ];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cl=(o,k,v,lo,hi,e)=>{if(o[k]<lo){o[k]=lo;if(o[v]<0)o[v]*=-e}else if(o[k]>hi){o[k]=hi;if(o[v]>0)o[v]*=-e}};
@@ -1422,7 +2089,34 @@ for(let i=0;i<4;i++){x.fillStyle=i%2?'rgba(255,255,255,.055)':'rgba(0,0,0,.05)';
 for(let i=0;i<3000;i++){const gx=Math.random()*256,gy=Math.random()*256,l=3+Math.random()*9;x.strokeStyle=['rgba(255,255,255,.20)','rgba(0,0,0,.16)','rgba(255,255,255,.10)','rgba(0,0,0,.10)'][i%4];x.lineWidth=.8+Math.random();x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+(Math.random()-.5)*2.4,gy-l);x.stroke()}
 for(let i=0;i<160;i++){x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';x.fillRect(Math.random()*256,Math.random()*256,6+Math.random()*22,1)}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
-for(let i=0;i<10;i++){const f=box(W,.5,L/10,i%2?0x2e8a4e:0x227a3f,0,-.25,(i-4.5)*L/10);f.receiveShadow=true;f.userData.turf=i%2?1:0;const map=TURF_TEX.clone();map.needsUpdate=true;map.repeat.set(4.2,5.6);f.material.map=map;f.material.needsUpdate=true}
+// Each arena has its own surface pattern: grass, scratched ice, sand ripples,
+// a neon circuit grid or a leaf-littered jungle floor. Colour comes from the theme.
+function alTurfTex(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ if(kind==='frost'){
+  x.fillStyle='#9a9a9a';x.fillRect(0,0,256,256);
+  for(let i=0;i<7;i++){x.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.07)';x.beginPath();x.moveTo(i*40-20,0);x.lineTo(i*40+70,256);x.lineTo(i*40+98,256);x.lineTo(i*40+8,0);x.fill()}
+  for(let i=0;i<520;i++){const gx=Math.random()*256,gy=Math.random()*256;x.strokeStyle=i%3?'rgba(255,255,255,.3)':'rgba(0,0,0,.13)';x.lineWidth=.6+Math.random()*1.3;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+(Math.random()-.5)*22,gy+(Math.random()-.5)*22);x.stroke()}
+  for(let i=0;i<40;i++){x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.arc(Math.random()*256,Math.random()*256,2+Math.random()*7,0,6.3);x.fill()}
+ }else if(kind==='dust'){
+  x.fillStyle='#9c9c9c';x.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=3){const w=Math.sin(y*.09)*.5+.5;x.strokeStyle=w>.5?'rgba(255,255,255,.15)':'rgba(0,0,0,.12)';x.lineWidth=1+Math.random()*1.4;x.beginPath();for(let gx=0;gx<=256;gx+=8){const yy=y+Math.sin(gx*.05+y*.11)*4;gx?x.lineTo(gx,yy):x.moveTo(gx,yy)}x.stroke()}
+  for(let i=0;i<900;i++){x.fillStyle=i%2?'rgba(255,255,255,.18)':'rgba(0,0,0,.14)';x.fillRect(Math.random()*256,Math.random()*256,1.5+Math.random()*2,1.5+Math.random()*2)}
+ }else if(kind==='neon'){
+  x.fillStyle='#777';x.fillRect(0,0,256,256);
+  for(let i=0;i<=8;i++){const p=i*32;x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2.2;x.beginPath();x.moveTo(p,0);x.lineTo(p,256);x.stroke();x.beginPath();x.moveTo(0,p);x.lineTo(256,p);x.stroke();x.strokeStyle='rgba(0,0,0,.32)';x.lineWidth=.8;x.beginPath();x.moveTo(p+3,0);x.lineTo(p+3,256);x.stroke();x.beginPath();x.moveTo(0,p+3);x.lineTo(256,p+3);x.stroke()}
+  for(let i=0;i<=16;i++){const p=i*16+8;x.fillStyle='rgba(255,255,255,.13)';x.fillRect(p,0,1,256);x.fillRect(0,p,256,1)}
+ }else{
+  x.fillStyle='#969696';x.fillRect(0,0,256,256);
+  for(let i=0;i<170;i++){const gx=Math.random()*256,gy=Math.random()*256,r=4+Math.random()*14;x.fillStyle=i%2?'rgba(255,255,255,.09)':'rgba(0,0,0,.13)';x.beginPath();x.ellipse(gx,gy,r*1.6,r*.7,Math.random()*3.14,0,6.3);x.fill()}
+  for(let i=0;i<520;i++){const gx=Math.random()*256,gy=Math.random()*256,l=4+Math.random()*10;x.strokeStyle=i%2?'rgba(255,255,255,.2)':'rgba(0,0,0,.16)';x.lineWidth=1;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+(Math.random()-.5)*10,gy-l);x.stroke()}
+ }
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.repeat.set(4.2,5.6);return t;
+}
+const TURF_STADIUM_TEX=(()=>{const t=TURF_TEX.clone();t.needsUpdate=true;t.repeat.set(4.2,5.6);return t})();
+const TURF_THEME_TEX={stadium:TURF_STADIUM_TEX,frost:alTurfTex('frost'),dust:alTurfTex('dust'),neon:alTurfTex('neon'),jungle:alTurfTex('jungle')};
+const turfMeshes=[];
+for(let i=0;i<10;i++){const f=box(W,.5,L/10,i%2?0x2e8a4e:0x227a3f,0,-.25,(i-4.5)*L/10);f.receiveShadow=true;f.userData.turf=i%2?1:0;const map=TURF_TEX.clone();map.needsUpdate=true;map.repeat.set(4.2,5.6);f.material.map=map;f.material.needsUpdate=true;turfMeshes.push(f)}
 const lineMark=o=>{o.userData.line=1;o.position.y+=.02;const lm=Array.isArray(o.material)?o.material:[o.material];lm.forEach(m=>{if(m){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2}});return o};
 box(W+34,.5,L+64,0x0d1426,0,-.9,0);
 lineMark(box(W,.06,.6,0xffffff,0,.03,0));
@@ -1455,10 +2149,11 @@ box(W,H,.7,0x9bdcff,0,H/2,(L/2+.5),glassMat);
 box(W,.7,L,0x9bdcff,0,H,(0),glassMat);
 // Subtle glass framing makes the enclosure read as a complete box without
 // obscuring the cars, sod drivers, ball, or stadium beyond the panels.
-const frameMat={emissive:0x234b68};
-[-1,1].forEach(x=>[-1,1].forEach(z=>box(.32,H,.32,0x7fc9ed,x*(W/2+.25),H/2,z*(L/2+.25),frameMat)));
-[-1,1].forEach(x=>box(.32,.32,L+.4,0x7fc9ed,x*(W/2+.25),H,0,frameMat));
-[-1,1].forEach(z=>box(W+.4,.32,.32,0x7fc9ed,0,H,z*(L/2+.25),frameMat));
+const frameMats=[],frameOpts={emissive:0x234b68};
+const addFrame=(w,h,d,x,y,z)=>{const m=box(w,h,d,0x7fc9ed,x,y,z,frameOpts);frameMats.push(m.material);return m};
+[-1,1].forEach(x=>[-1,1].forEach(z=>addFrame(.32,H,.32,x*(W/2+.25),H/2,z*(L/2+.25))));
+[-1,1].forEach(x=>addFrame(.32,.32,L+.4,x*(W/2+.25),H,0));
+[-1,1].forEach(z=>addFrame(W+.4,.32,.32,0,H,z*(L/2+.25)));
 // Flat arena: ramps and wall-driving geometry have been removed.
 // Arena ceiling is glass too; the ball and players remain visible from outside.
 // Keep pitch geometry in one root so each match mode can resize the actual arena.
@@ -1776,6 +2471,224 @@ for(let i=0;i<TREES;i++){
 const stadiumRoot=new THREE.Group();
 S.children.slice(crowdStart).forEach(o=>{S.remove(o);stadiumRoot.add(o)});
 S.add(stadiumRoot);
+
+// ---------- Arena signature sets ----------
+// Every arena now owns a full landmark set and its own weather, not just a
+// turf tint. All sets share one group under stadiumRoot so they scale with
+// arena size and never touch the pitch, physics or rules.
+const ARENA_LOOKS=[],arenaLookRoot=new THREE.Group();arenaLookRoot.name='arena-look-sets';stadiumRoot.add(arenaLookRoot);
+let arenaLookCur=-1;
+const AL_DOT=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t})();
+function alLam(c,e,ei,extra){return new THREE.MeshLambertMaterial(Object.assign({color:c,emissive:e||0,emissiveIntensity:ei==null?.55:ei},extra||{}))}
+function alBasic(c,extra){return new THREE.MeshBasicMaterial(Object.assign({color:c,toneMapped:false},extra||{}))}
+function alAdd(g,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m}
+function alBox(g,w,h,d,mat,x,y,z){return alAdd(g,new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
+function alGlowBox(g,w,h,d,c,x,y,z,op){return alBox(g,w,h,d,alBasic(c,{transparent:op!=null&&op<1,opacity:op==null?1:op}),x,y,z)}
+function alPoints(g,n,color,size,opacity,seed){
+ const arr=new Float32Array(n*3),meta=new Array(n);
+ for(let i=0;i<n;i++){const o=seed(i);arr[i*3]=o.x;arr[i*3+1]=o.y;arr[i*3+2]=o.z;meta[i]=o.m||{}}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+ const mat=new THREE.PointsMaterial({size,map:AL_DOT,color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+ const p=new THREE.Points(geo,mat);p.frustumCulled=false;g.add(p);return{arr,meta,geo,mat};
+}
+function alSignTex(kicker,title,color){
+ const c=document.createElement('canvas');c.width=1024;c.height=144;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1024,0);g.addColorStop(0,'#071120');g.addColorStop(.5,'#12233f');g.addColorStop(1,'#071120');x.fillStyle=g;x.fillRect(0,0,1024,144);
+ x.fillStyle=color;x.fillRect(0,0,1024,8);x.fillRect(0,136,1024,8);
+ x.textAlign='center';x.fillStyle='#fff';x.font='italic 900 70px system-ui,sans-serif';x.fillText(title,512,82);
+ x.fillStyle='#ffd86b';x.font='800 22px system-ui,sans-serif';x.fillText(kicker,512,122);
+ return new THREE.CanvasTexture(c);
+}
+// 1 · League Stadium: floodlit finals, blue and orange gates, gold torches, searchlights.
+function buildLeagueLook(){
+ const g=new THREE.Group(),spins=[],bobs=[],weather=[];
+ const gold=alLam(0xffd86b,0x8a5a10,.55),navy=alLam(0x17243b,0x08101e,.4);
+ [-1,1].forEach(side=>{
+  const col=side<0?0x2f8cff:0xff8a1f,z=side*(L/2+88);
+  [-1,1].forEach(sx=>{
+   alBox(g,5.4,46,5.4,navy,sx*34,20.4,z);
+   alGlowBox(g,1.2,42,1.2,col,sx*34,20.2,z-side*2.85,.95);
+   alBox(g,7.2,2.6,7.2,gold,sx*34,44.6,z);
+   alAdd(g,new THREE.ConeGeometry(3.2,9,4),gold,sx*34,50.2,z);
+  });
+  alBox(g,76,5.2,6,navy,0,41,z);
+  alGlowBox(g,74,.8,.8,0xffd86b,0,43.9,z-side*2.85,.95);
+  const sign=alAdd(g,new THREE.PlaneGeometry(62,8.8),new THREE.MeshBasicMaterial({map:alSignTex(side<0?'SOD LEAGUE 2.0 · TURF STORM':'CHAMPIONSHIP SERIES · FINALS',side<0?'CHAMPIONSHIP NIGHT':'SOD LEAGUE FINALS',side<0?'#2f8cff':'#ff8a1f'),side:THREE.DoubleSide,toneMapped:false,fog:false}),0,48.4,z-side*3.05);
+  sign.rotation.y=side>0?Math.PI:0;
+ });
+ const beamMat=alBasic(0xffe9b8,{transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{
+  const x=sx*(W/2+92),zz=sz*(L/2+70);
+  alAdd(g,new THREE.CylinderGeometry(1.7,3,48,8),navy,x,22.4,zz);
+  alAdd(g,new THREE.CylinderGeometry(3.2,3.2,1.8,10),gold,x,46.6,zz);
+  bobs.push({m:alAdd(g,new THREE.SphereGeometry(3.1,14,10),alBasic(0xffe6a0),x,49.8,zz),y0:49.8,bob:.5});
+  const beam=alAdd(g,new THREE.ConeGeometry(8,75,16,1,true),beamMat,x,86.5,zz);beam.rotation.x=Math.PI;beam.rotation.z=-sx*.12;
+  for(let k=0;k<3;k++)alAdd(g,new THREE.SphereGeometry(.7,8,6),alBasic(k%2?0xff8a1f:0x4fa8ff),x+(k-1)*4.2,51.4+k*.9,zz+sz*2.2);
+ });
+ return {id:'stadium',group:g,spins,bobs,weather};
+}
+// 2 · Frost Dome: ice-crystal spires, spinning snowflakes, falling snow.
+function buildFrostLook(){
+ const g=new THREE.Group(),spins=[],bobs=[],weather=[];
+ const ice=alLam(0xc9efff,0x2a6e96,.5,{flatShading:true}),iceD=alLam(0x8cc9e8,0x1f5378,.42,{flatShading:true}),iceW=alLam(0xf2fbff,0x6fa6c4,.35,{flatShading:true});
+ function spire(x,z,h,r){
+  alAdd(g,new THREE.ConeGeometry(r*1.5,h*.46,5),iceD,x,-1.6+h*.23,z);
+  alAdd(g,new THREE.ConeGeometry(r,h*.46,5),ice,x,-1.6+h*.69,z);
+  alAdd(g,new THREE.ConeGeometry(r*.5,h*.3,5),iceW,x,-1.6+h*1.07,z);
+  alAdd(g,new THREE.ConeGeometry(r*.36,h*.2,5),iceW,x-1.6,-1.6+h*.2+6,z+4);
+ }
+ [[-(W/2+88),-(L/2+58),66,11],[W/2+88,-(L/2+58),62,10],[-(W/2+88),L/2+58,64,11],[W/2+88,L/2+58,68,11],[-(W/2+108),-8,52,9],[W/2+108,10,56,9],[-64,-(L/2+98),54,9],[64,-(L/2+98),58,10],[-78,L/2+100,58,10],[78,L/2+98,52,9]].forEach(s=>spire(s[0],s[1],s[2],s[3]));
+ const flakeMat=alBasic(0xd9f7ff,{transparent:true,opacity:.92,fog:false}),flakeCore=alBasic(0x8fe6ff,{transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+ [-1,1].forEach(side=>{
+  const face=new THREE.Group();face.position.set(0,62,side*(L/2+98));face.rotation.y=side>0?Math.PI:0;
+  alAdd(face,new THREE.CircleGeometry(29,40),alBasic(0x6fd8ff,{transparent:true,opacity:.11,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,0,-.8);
+  const spin=new THREE.Group();face.add(spin);
+  for(let k=0;k<3;k++){const arm=alAdd(spin,new THREE.BoxGeometry(2.2,40,1.2),flakeMat,0,0,0);arm.rotation.z=k*Math.PI/3}
+  for(let k=0;k<6;k++){
+   const a=k*Math.PI/3,dx=Math.sin(a),dy=Math.cos(a);
+   const tip=alAdd(spin,new THREE.BoxGeometry(1.7,13,1.1),flakeMat,dx*16.5,dy*16.5,0);tip.rotation.z=-a;
+   [-1,1].forEach(d=>{const br=alAdd(spin,new THREE.BoxGeometry(1.3,9,1),flakeMat,dx*19.5+Math.cos(a)*d*2.4,dy*19.5-Math.sin(a)*d*2.4,0);br.rotation.z=-a-d*Math.PI/3});
+  }
+  alAdd(spin,new THREE.TorusGeometry(23.5,.5,8,48),flakeCore,0,0,-.2);
+  spin.userData.spin=-.18;spins.push(spin);g.add(face);
+ });
+ const snow=alPoints(g,280,0xffffff,1.8,.85,()=>({x:(Math.random()-.5)*(W+96),y:2+Math.random()*(H+10),z:(Math.random()-.5)*(L+112),m:{v:5+Math.random()*6,ph:Math.random()*6.28}}));
+ weather.push(Object.assign(snow,{mode:'snow',minY:1,maxY:H+10,hx:(W+96)/2,hz:(L+112)/2}));
+ return {id:'frost',group:g,spins,bobs,weather};
+}
+// 3 · Sunset Dust: red rock mesas, a giant low sun, cacti and drifting sand.
+function buildDustLook(){
+ const g=new THREE.Group(),spins=[],bobs=[],weather=[];
+ const m1=alLam(0x8a4a32,0x2a1008,.4,{flatShading:true}),m2=alLam(0xad5f3c,0x3a180c,.4,{flatShading:true}),m3=alLam(0xcf7d50,0x4a200c,.35,{flatShading:true});
+ function mesa(x,z,r,h){
+  const yb=-1.7;
+  alAdd(g,new THREE.CylinderGeometry(r*1.08,r*1.42,h*.55,7),m1,x,yb+h*.275,z);
+  alAdd(g,new THREE.CylinderGeometry(r*.86,r*1.08,h*.35,7),m2,x,yb+h*.725,z);
+  alAdd(g,new THREE.CylinderGeometry(r*.72,r*.86,h*.12,7),m3,x,yb+h*.96,z);
+ }
+ [[-86,L/2+112,20,58],[88,L/2+134,24,68],[134,L/2+84,15,40],[-134,L/2+88,14,36],[0,-(L/2+118),36,54],[-80,-(L/2+124),18,42],[80,-(L/2+122),20,46],[-(W/2+114),-52,16,36],[W/2+114,48,17,40]].forEach(m=>mesa(m[0],m[1],m[2],m[3]));
+ const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');
+ const sg=sx.createLinearGradient(0,0,0,256);sg.addColorStop(0,'#fff7c2');sg.addColorStop(.45,'#ffc247');sg.addColorStop(1,'#ff5d4a');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
+ sx.globalCompositeOperation='destination-out';for(let i=0;i<9;i++)sx.fillRect(0,132+i*14,256,2.5+i*1.5);
+ const sunTex=new THREE.CanvasTexture(sc);
+ alAdd(g,new THREE.CircleGeometry(47,48),alBasic(0xff8a4a,{transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,48,L/2+166.5).rotation.y=Math.PI;
+ const sun=alAdd(g,new THREE.CircleGeometry(38,64),new THREE.MeshBasicMaterial({map:sunTex,transparent:true,depthWrite:false,fog:false,toneMapped:false}),0,48,L/2+166);sun.rotation.y=Math.PI;
+ const cactMat=alLam(0x3d6b45,0x10241a,.4,{flatShading:true});
+ function cactus(x,z,s){
+  const yb=-1.7;
+  alAdd(g,new THREE.CylinderGeometry(.9*s,1.15*s,11*s,7),cactMat,x,yb+5.5*s,z);
+  [[-1,6.2,4.2], [1,7.5,4.6]].forEach(a=>{
+   const arm=alAdd(g,new THREE.CylinderGeometry(.55*s,.55*s,a[2]*s,6),cactMat,x+a[0]*2.2*s,yb+a[1]*s,z);arm.rotation.z=Math.PI/2;
+   alAdd(g,new THREE.CylinderGeometry(.5*s,.55*s,4.4*s,6),cactMat,x+a[0]*4.2*s,yb+(a[1]+2.1)*s,z);
+  });
+ }
+ [[-52,L/2+72,1],[52,L/2+74,1.15],[-28,-(L/2+78),1.1],[42,-(L/2+80),1],[W/2+78,18,1.2],[-(W/2+80),-22,1.1],[-(W/2+74),74,.9]].forEach(c=>cactus(c[0],c[1],c[2]));
+ const dust=alPoints(g,180,0xffc27a,1.7,.5,()=>({x:(Math.random()-.5)*(W+190),y:2+Math.random()*52,z:(Math.random()-.5)*(L+190),m:{vx:3+Math.random()*5,vz:(Math.random()-.5)*1.6,ph:Math.random()*6.28,by:0}}));
+ dust.meta.forEach((m,i)=>{m.by=dust.arr[i*3+1]});
+ weather.push(Object.assign(dust,{mode:'dust',minY:1,maxY:56,hx:(W+190)/2,hz:(L+190)/2}));
+ return {id:'dust',group:g,spins,bobs,weather};
+}
+// 4 · Neon Grid: synthwave sun, laser gates, skyline towers, wire pyramids and a glowing floor grid.
+function buildNeonLook(){
+ const g=new THREE.Group(),spins=[],bobs=[],weather=[];
+ const nc=alBasic(0x67f7ff,{fog:false}),np=alBasic(0xff5fd8,{fog:false});
+ const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');
+ const sg=sx.createLinearGradient(0,0,0,256);sg.addColorStop(0,'#fff36b');sg.addColorStop(.45,'#ff8a3d');sg.addColorStop(1,'#ff2fb3');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
+ sx.globalCompositeOperation='destination-out';for(let i=0;i<10;i++)sx.fillRect(0,126+i*13,256,2+i*1.6);
+ alAdd(g,new THREE.CircleGeometry(46,48),alBasic(0xff4fd8,{transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,52,L/2+165.5).rotation.y=Math.PI;
+ const sun=alAdd(g,new THREE.CircleGeometry(31,64),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,fog:false,toneMapped:false}),0,52,L/2+165);sun.rotation.y=Math.PI;
+ const grid=new THREE.GridHelper(760,38,0xff4fd8,0x3f5cff);grid.position.y=-1.5;grid.material.transparent=true;grid.material.opacity=.4;grid.material.depthWrite=false;g.add(grid);
+ [-1,1].forEach(side=>{
+  const z=side*(L/2+90);
+  [-1,1].forEach(sx2=>{
+   const c=sx2<0?0x67f7ff:0xff5fd8;
+   alGlowBox(g,3.4,52,3.4,c,sx2*36,23.3,z,.95);
+   alGlowBox(g,1.2,48,1.4,0xffffff,sx2*36,23.3,z-side*1.9,.9);
+  });
+  alGlowBox(g,75.4,3.4,3.4,0xff5fd8,0,50,z,.95);
+  alGlowBox(g,71,1.2,1.4,0xffffff,0,50,z-side*1.9,.9);
+  const dm=alAdd(g,new THREE.OctahedronGeometry(4,0),alBasic(0x67f7ff,{fog:false}),0,59,z);dm.userData.y0=59;dm.userData.spin=.9;bobs.push(dm);
+ });
+ const bodyMat=alLam(0x070b1c,0x140a2e,.5),capMat=alLam(0x0b1026,0x1a1040,.5);
+ [[-(W/2+98),-70,18,18,58,0xff5fd8],[-(W/2+114),-20,20,20,76,0x67f7ff],[-(W/2+104),42,17,18,64,0xff5fd8],[W/2+98,-55,18,18,66,0x67f7ff],[W/2+116,8,20,20,82,0xff5fd8],[W/2+102,62,18,18,56,0x67f7ff],[-72,-(L/2+122),20,18,62,0xff5fd8],[72,-(L/2+122),20,18,58,0x67f7ff],[-86,L/2+130,20,18,68,0x67f7ff],[86,L/2+130,20,18,74,0xff5fd8]].forEach(t=>{
+  const x=t[0],z=t[1],w=t[2],d=t[3],h=t[4],c=t[5],yb=-1.7;
+  alBox(g,w,h,d,bodyMat,x,yb+h/2,z);
+  for(let y=9;y<h-5;y+=11)alGlowBox(g,w+.7,.7,d+.7,c,x,yb+y,z,.92);
+  alBox(g,w*.4,4,d*.4,capMat,x,yb+h+2,z);
+  alGlowBox(g,.7,13,.7,c,x,yb+h+10.5,z,.95);
+  alAdd(g,new THREE.OctahedronGeometry(1.9,0),alBasic(c,{fog:false}),x,yb+h+18,z);
+ });
+ [[-(W/2+62),46,-(L/2+30),nc],[W/2+62,46,L/2+30,np],[-(W/2+62),40,L/2+38,np],[W/2+62,40,-(L/2+34),nc]].forEach((t,i)=>{
+  const py=alAdd(g,new THREE.ConeGeometry(10,17,4),t[3].clone(),t[0],t[1],t[2]);py.material.wireframe=true;py.material.transparent=true;py.material.opacity=.72;py.rotation.y=.6+i;py.userData.y0=t[1];py.userData.spin=.26+i*.07;bobs.push(py);
+ });
+ [[0x67f7ff,80],[0xff5fd8,80]].forEach(pair=>{
+  const pts=alPoints(g,pair[1],pair[0],1.9,.85,()=>({x:(Math.random()-.5)*(W+140),y:1+Math.random()*72,z:(Math.random()-.5)*(L+160),m:{v:2+Math.random()*4,ph:Math.random()*6.28}}));
+  weather.push(Object.assign(pts,{mode:'rise',minY:1,maxY:73,hx:(W+140)/2,hz:(L+160)/2}));
+ });
+ return {id:'neon',group:g,spins,bobs,weather};
+}
+// 5 · Jungle Bowl: stepped temple, ruined gate, giant canopy trees, torch braziers and fireflies.
+function buildJungleLook(){
+ const g=new THREE.Group(),spins=[],bobs=[],weather=[],flames=[];
+ const stone=alLam(0x566a58,0x10241a,.35,{flatShading:true}),stone2=alLam(0x475a4b,0x0c1a14,.3,{flatShading:true}),trunk=alLam(0x4a3624,0x140c06,.3,{flatShading:true});
+ const leaves=[0x1f6b3a,0x2a8246,0x359652,0x247240].map((c,i)=>alLam(c,0x0a2414,.35,{flatShading:true}));
+ const yb=-1.7,z=L/2+108;
+ for(let i=0;i<6;i++){const w=64-i*8.4,d=36-i*3.4,h=5.6;alBox(g,w,h,d,i%2?stone:stone2,0,yb+i*h+h/2,z);alGlowBox(g,Math.max(6,w*.24),.55,.4,0x6fffd0,0,yb+i*h+h*.55,z-d/2-.25,.85)}
+ alBox(g,12,10,12,stone,0,yb+33.6+5,z);
+ for(let k=-1;k<=1;k+=2)alGlowBox(g,.7,5,.4,0x6fffd0,k*3.2,yb+38.6,z-6.25,.85);
+ const orb=alAdd(g,new THREE.SphereGeometry(4.2,16,12),alBasic(0xffe066,{fog:false}),0,yb+45.6,z);orb.userData.y0=yb+45.6;orb.userData.spin=.4;bobs.push(orb);
+ const gz=-(L/2+96);
+ [-1,1].forEach(sx=>alBox(g,9,36,9,stone,sx*25,yb+18,gz));
+ alBox(g,68,7,10,stone2,0,yb+39,gz);
+ alGlowBox(g,48,.8,.5,0x6fffd0,0,yb+39,gz+5.25,.85);
+ for(let k=-2;k<=2;k++)alGlowBox(g,.7,3.5,.5,0x6fffd0,k*9,yb+39,gz+5.25,.85);
+ function tree(x,zz,s){
+  alAdd(g,new THREE.CylinderGeometry(2.2*s,3.4*s,32*s,7),trunk,x,yb+16*s,zz);
+  [[0,36,0,13],[-8,31,3,9],[8,32,-2,9.5],[2,44,-1,8.5]].forEach((b,i)=>alAdd(g,new THREE.IcosahedronGeometry(b[3]*s,1),leaves[i],x+b[0]*s,yb+b[1]*s,zz+b[2]*s));
+  for(let k=0;k<3;k++){const vh=(6+k*2)*s;alAdd(g,new THREE.CylinderGeometry(.28*s,.2*s,vh,5),leaves[1],x+(k-1)*6*s,yb+29*s-vh/2,zz+(k%2?5:-5)*s)}
+ }
+ [[-(W/2+92),-(L/2+55),1.05],[W/2+94,-(L/2+62),1.15],[-(W/2+98),36,1.22],[W/2+94,52,1.1],[-(W/2+92),L/2+48,1.2],[W/2+96,L/2+50,1.24],[-70,L/2+128,.95],[72,L/2+130,.95],[-68,-(L/2+122),.9],[70,-(L/2+124),.92]].forEach(t=>tree(t[0],t[1],t[2]));
+ function torch(x,zz,s){
+  alBox(g,3.4*s,12*s,3.4*s,stone2,x,yb+6*s,zz);
+  alAdd(g,new THREE.CylinderGeometry(2.6*s,1.7*s,2.2*s,6),alLam(0xc79a3a,0x5a3c08,.45,{flatShading:true}),x,yb+12.8*s,zz);
+  const f1=alAdd(g,new THREE.ConeGeometry(1.9*s,6.2*s,6),alBasic(0xff9a2e,{fog:false}),x,yb+16.4*s,zz);
+  const f2=alAdd(g,new THREE.ConeGeometry(1.05*s,4*s,6),alBasic(0xffe27a,{fog:false}),x,yb+15.9*s,zz+.5*s);
+  flames.push(f1,f2);
+ }
+ [[-44,L/2+88,1.5],[44,L/2+88,1.5],[-42,-(L/2+72),1.3],[42,-(L/2+72),1.3]].forEach(t=>torch(t[0],t[1],t[2]));
+ const flies=alPoints(g,180,0xd8ff7a,2.1,.85,()=>{const bx=(Math.random()-.5)*(W+130),by=3+Math.random()*46,bz=(Math.random()-.5)*(L+150),ph=Math.random()*6.28;return{x:bx,y:by,z:bz,m:{bx,by,bz,ph}}});
+ weather.push(Object.assign(flies,{mode:'fly'}));
+ return {id:'jungle',group:g,spins,bobs,weather,flames};
+}
+(function buildArenaLooks(){
+ try{
+  [buildLeagueLook(),buildFrostLook(),buildDustLook(),buildNeonLook(),buildJungleLook()].forEach((a,i)=>{a.group.visible=false;arenaLookRoot.add(a.group);ARENA_LOOKS[i]=a});
+ }catch(e){console.warn('Arena looks init:',e)}
+})();
+function applyArenaLook(i){
+ const k=clamp(i|0,0,ARENA_LOOKS.length-1);arenaLookCur=k;
+ ARENA_LOOKS.forEach((a,j)=>{if(a&&a.group)a.group.visible=j===k});
+}
+function arenaLookFrame(ts,dt){
+ const A=ARENA_LOOKS[arenaLookCur];if(!A)return;
+ const t=ts*.001;
+ if(A.spins)A.spins.forEach(o=>{o.rotation.z+=dt*(o.userData.spin||.18)});
+ if(A.flames)A.flames.forEach((o,i)=>{const s=1+Math.sin(t*9+i*1.7)*.12+Math.sin(t*15+i)*.06;o.scale.set(s,1+Math.sin(t*11+i)*.2,s)});
+ if(A.bobs)A.bobs.forEach((o,i)=>{const u=o.userData;if(u.y0!=null)o.position.y=u.y0+Math.sin(t*.9+i*1.3)*(u.bob||1.4);if(u.spin)o.rotation.y+=dt*u.spin});
+ (A.weather||[]).forEach(w=>{
+  const a=w.arr,mt=w.meta,n=mt.length;
+  if(w.mode==='snow'){
+   for(let i=0;i<n;i++){let x=a[i*3],y=a[i*3+1]-mt[i].v*dt,z=a[i*3+2];x+=Math.sin(t*1.1+mt[i].ph)*dt*2.4;if(y<w.minY){y=w.maxY+Math.random()*6;x=(Math.random()-.5)*2*w.hx;z=(Math.random()-.5)*2*w.hz}if(x>w.hx)x=-w.hx;else if(x<-w.hx)x=w.hx;a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z}
+  }else if(w.mode==='dust'){
+   for(let i=0;i<n;i++){let x=a[i*3]+mt[i].vx*dt,z=a[i*3+2]+mt[i].vz*dt;if(x>w.hx)x=-w.hx;if(z>w.hz)z=-w.hz;else if(z<-w.hz)z=w.hz;a[i*3]=x;a[i*3+1]=mt[i].by+Math.sin(t*1.4+mt[i].ph)*1.6;a[i*3+2]=z}
+  }else if(w.mode==='rise'){
+   for(let i=0;i<n;i++){let x=a[i*3]+Math.sin(t*.8+mt[i].ph)*dt*3,y=a[i*3+1]+mt[i].v*dt,z=a[i*3+2];if(y>w.maxY){y=w.minY;x=(Math.random()-.5)*2*w.hx;z=(Math.random()-.5)*2*w.hz}a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z}
+  }else if(w.mode==='fly'){
+   for(let i=0;i<n;i++){const m=mt[i];a[i*3]=m.bx+Math.sin(t*.5+m.ph)*5;a[i*3+1]=m.by+Math.sin(t*1.3+m.ph*1.7)*2.4;a[i*3+2]=m.bz+Math.cos(t*.45+m.ph*1.3)*5}
+  }
+  w.geo.attributes.position.needsUpdate=true;
+ });
+}
 
 // Arena billboards: account prompts for guests, rotating welcome messages for members.
 const accountBoardCanvases=[];
@@ -2214,7 +3127,7 @@ function mkPad(x,z,amt,cool,r,color){
 // ---------- state ----------
 const K={};let passXP=0,passWeek='';
 const currentPassWeek=()=>{const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.toISOString().slice(0,10)};
-let carModel=0,carDecal=0;const CAR_MODELS=['Street Racer','Rally Buggy','Aero GT','Heavy Hauler','Neon Sprint','League Legend'];const CAR_DECALS=['Classic Stripe','Lightning','Checkerboard','Flames','Starburst','Champion Gold'];const PASS_REWARDS=['Mint Sod','Carbon Hat','Rally Buggy','Lightning Decal','Galaxy Sod','Aero GT','Crown Hat','Flame Decal','Gold Sod','Heavy Hauler','Neon Hat','Starburst Decal','Crystal Sod','Neon Sprint','Champion Hat','Gold Stripe','Shadow Sod','League Legend Car','Royal Crown','Champion Gold Decal','Frost Sod','Turbo Trail','Cosmic Hat','Diamond Decal','Magma Sod','Platinum Body','Victory Crown','Prism Decal','Legend Sod','Ultimate Champion Car'];let practiceMap=1,mapTheme=0,PRACTICE=false,practiceSavedMode=null,npzOpen=false,earlyEnd=false;let jr=0,ballCam=false,st='menu',t=300,gt=0,sc=[0,0],LEN=300,DF=1,pz=0,over=false,kc=0,msgT=0,shake=0,me=0,net=0,cheer=0,ws=null,tgt=null,lsend=0,ssend=0,muted=false,musicMuted=false,mySod=0,myHat=0,lastN=0,MODE=1,TEAM=0,netHost=false,myId=0,room=null,myName='Player',DM=false;
+let carModel=0,carDecal=0;const CAR_MODELS=['Street Racer','Rally Buggy','Aero GT','Heavy Hauler','Neon Sprint','League Legend'];const CAR_DECALS=['Classic Stripe','Lightning','Checkerboard','Flames','Starburst','Champion Gold'];const PASS_REWARDS=['Mint Sod','Carbon Hat','Rally Buggy','Lightning Decal','Galaxy Sod','Aero GT','Crown Hat','Flame Decal','Gold Sod','Heavy Hauler','Neon Hat','Starburst Decal','Crystal Sod','Neon Sprint','Champion Hat','Gold Stripe','Shadow Sod','League Legend Car','Royal Crown','Champion Gold Decal','Frost Sod','Turbo Trail','Cosmic Hat','Diamond Decal','Magma Sod','Platinum Body','Victory Crown','Prism Decal','Legend Sod','Ultimate Champion Car'];let practiceMap=1,mapTheme=0,PRACTICE=false,practiceSavedMode=null,npzOpen=false,earlyEnd=false;let jr=0,ballCam=false,st='menu',t=300,gt=0,sc=[0,0],LEN=300,DF=1,pz=0,over=false,kc=0,msgT=0,shake=0,me=0,net=0,cheer=0,ws=null,tgt=null,lsend=0,ssend=0,muted=false,musicMuted=false,mySod=0,myHat=0,lastN=0,MODE=1,TEAM=0,netHost=false,myId=0,room=null,myName='Player',DM=false,LOWG=false;
 addEventListener('keydown',e=>{
  if(lob.classList.contains('on'))return;
  if(e.repeat){K[e.code]=1}else K[e.code]=1;
@@ -2366,7 +3279,7 @@ function controlsPanel(){
  const name=pad.active?PAD_LAYOUT[pad.kind].label:'No controller detected';
  const row=(a,b)=>`<button class="nav-choice">${a}<span>${b}</span></button>`;
  const touch=touchDevice()?`<p class="nav-note">Touch</p>${row('Drive / steer','Left stick · analog')}${row('Jump / flip','JUMP, tap again in the air')}${row('Boost','Hold BOOST')}${row('Ball cam','CAM')}${row('Pause','Top-right button')}`:'';
- openNavPanel('CONTROLS',`${touch}<p class="nav-note">Keyboard</p>${row('Drive / steer','W A S D or arrows')}${row('Jump / flip','SPACE')}${row('Boost','SHIFT')}${row('Ball cam','C')}${row('Pause','ESC')}<p class="nav-note">${name} · press a button to wake the pad</p>${row('Jump / flip',g.jump)}${row('Boost',g.boost)}${row('Ball cam',g.cam)}${row('Brake / reverse',g.brake)}${row('Pause',g.pause)}${row('Left stick','Drive and steer')}`);
+ openNavPanel('CONTROLS',`${touch}<p class="nav-note">Keyboard</p>${row('Drive / steer','W A S D or arrows')}${row('Jump / flip','SPACE')}${row('Boost','SHIFT')}${row('Ball cam','C')}${row('Photo mode','H · hide HUD')}${row('Pause','ESC')}<p class="nav-note">${name} · press a button to wake the pad</p>${row('Jump / flip',g.jump)}${row('Boost',g.boost)}${row('Ball cam',g.cam)}${row('Brake / reverse',g.brake)}${row('Pause',g.pause)}${row('Left stick','Drive and steer')}`);
 }
 function touchControlsPanel(){
  const row=(id,label,val)=>`<button class="nav-choice" id="${id}">${label} <span>${val}</span></button>`;
@@ -2520,7 +3433,7 @@ function drive(c,i,dt){
   if(i.j&&c.j==1){c.j=2;const d=i.th<0?-1:1;c.vx+=fx*21*d;c.vz+=fz*21*d;c.vy=Math.max(c.vy,6.5);c.flipT=.36;c.flipDir=d;if(c===cars[me])sfx('flip')}
  }
  const s=Math.hypot(c.vx,c.vz);if(s>66){c.vx*=66/s;c.vz*=66/s}
- if(c.y>0||c.vy>0)c.vy-=34*dt;if(c.flipT>0)c.flipT-=dt;
+ if(c.y>0||c.vy>0)c.vy-=(LOWG?21:34)*dt;if(c.flipT>0)c.flipT-=dt;
  c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;
  if(c.y<0){c.y=0;if(c.vy<0)c.vy=0}
  if(c.y>H-1.4){c.y=H-1.4;if(c.vy>0)c.vy=0}
@@ -2565,7 +3478,7 @@ function hit(c){
 }
 function stepBall(dt){
  const b=B;
- b.vy-=24*dt;
+ b.vy-=(LOWG?15:24)*dt;
  const grounded=b.y<=BR+.02;
  const dr=1-(grounded?.6:.08)*dt;b.vx*=dr;b.vz*=dr;
  b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
@@ -2667,14 +3580,14 @@ function showroom(){
 }
 function kickoff(){placeCars();cars.forEach(c=>c.rt=Math.random()*.45);st='kickoff';kc=PRACTICE?1:3.4}
 function goal(w){
- sc[w]++;if(cars[me]&&cars[me].team===w&&!PRACTICE){passXP+=40;saveProgress()}st='goal';gt=PRACTICE?1.6:3.4;shake=1.2;cheer=1.2;sfx('goal');
+ sc[w]++;if(cars[me]&&cars[me].team===w&&!PRACTICE){addPassXP(40);saveProgress()}st='goal';gt=PRACTICE?1.6:3.4;shake=1.2;cheer=1.2;sfx('goal');
  flash(w?'ORANGE GOAL!':'BLUE GOAL!',3.1,w?'#ffb066':'#7fc0ff');
  boom(0,5,(w?1:-1)*(PL/2+2),w?0xff8a1f:0x2f8cff,70,36);
  B.m.visible=false;B.vx=B.vy=B.vz=0;
  cars.forEach(c=>c.bs=false);
 }
 function endMatch(early){
- if(!endMatch._paid){if(!early){passXP+=100;if((sc[cars[me].team]||0)>(sc[1-cars[me].team]||0))passXP+=75;saveProgress()}endMatch._paid=true;}
+ if(!endMatch._paid){if(!early){addPassXP(100);if((sc[cars[me].team]||0)>(sc[1-cars[me].team]||0))addPassXP(75);saveProgress()}endMatch._paid=true;}
  earlyEnd=!!early;
  sfx('whistle');st='end';pz=0;$('pz').classList.remove('on');netPause(false);
  const mt=cars[me].team,r=(sc[0]-sc[1])*(mt?-1:1);
@@ -2728,7 +3641,7 @@ function demolish(v,by){
  v.dead=2.8;v.vx=v.vy=v.vz=0;v.bs=false;v.m.visible=false;
  if(DM&&by&&by.team!==v.team){sc[by.team]++;if(sc[by.team]>=500)endMatch()}
  boom(v.x,1,v.z,0xffcc66,34,24);shake=Math.max(shake,Math.hypot(v.x-cars[me].x,v.z-cars[me].z)<45?1:.3);sfx('boomx');
- if(by===cars[me]){passXP+=25;saveProgress();flash(DM?'ELIMINATION! +25 XP':'DEMOLITION! +25 XP',1.3,'#ffd24a');}
+ if(by===cars[me]){addPassXP(25);saveProgress();flash(DM?'ELIMINATION! +25 XP':'DEMOLITION! +25 XP',1.3,'#ffd24a');}
  else if(v===cars[me])flash(DM?'ELIMINATED!':'DEMOLISHED!',1.3,'#ff6a6a');
 }
 function respawn(c){
@@ -2822,10 +3735,13 @@ function applyMapTheme(i,silent){
  mapTheme=clamp(i|0,0,MAP_THEMES.length-1);
  const t=MAP_THEMES[mapTheme];
  pitchRoot.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(u.turf!=null){o.material.color.setHex(t.turf[u.turf])}else if(u.line){o.material.color.setHex(t.line)}});
+ const ttex=TURF_THEME_TEX[t.id];if(ttex)turfMeshes.forEach(f=>{if(f.material.map!==ttex){f.material.map=ttex;f.material.needsUpdate=true}});
  paintSky(t.sky);if(S.fog)S.fog.color.setHex(t.fog);
  hemi.color.setHex(t.hemi[0]);hemi.groundColor.setHex(t.hemi[1]);dl.color.setHex(t.sun);
  pitchRoot.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&o.material.opacity<.2)o.material.emissive.setHex(t.glass)});
+ if(t.frame)frameMats.forEach(m=>m.color.setHex(t.frame));if(t.frameGlow)frameMats.forEach(m=>m.emissive.setHex(t.frameGlow));
  pads.forEach(p=>{const c=p.big?t.padBig:t.padSmall;p.col=c;p.m.material.color.setHex(c);p.g.material.color.setHex(c)});
+ try{applyArenaLook(mapTheme)}catch(e){}
  if(silent)return;
  if($('msInfo'))$('msInfo').textContent=(MN[MODE===50?4:MODE-1]||'Mode')+' · '+t.name;
  if($('lmap')&&document.activeElement!==$('lmap'))$('lmap').value=String(mapTheme);
@@ -2838,10 +3754,10 @@ $('sl').onclick=()=>{const n=LS[(LS.findIndex(a=>a[0]==LEN)+1)%3];LEN=n[0];t=LEN
 $('sd').onclick=()=>{DF=(DF+1)%3;lb('sd',DS[DF])};
 $('cm').onclick=()=>{ballCam=!ballCam;lb('cm',ballCam?CS[0]:CS[1])};
 const APP_VERSION=(document.querySelector('meta[name="sod-version"]')||{}).content||'0.0.0',CAM_MIG=2;
-const sv=()=>{try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins,hx:hapticsOn?1:0,tl:touchLeft?1:0,tt:touchTipSeen?1:0,dp:touchDpad?1:0})}catch(e){}};
+const sv=()=>{try{if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}}catch(e){};try{syncCrowdBK()}catch(e){};try{localStorage.sodl=JSON.stringify({cv:CAM_MIG,ver:APP_VERSION,l:LEN,pm:practiceMap,d:DF,c:ballCam,m:muted?1:0,mm:musicMuted?1:0,k:mySod,hat:myHat,n:(practiceSavedMode!==null?practiceSavedMode:MODE),tm:TEAM,px:passXP,week:passWeek,car:carModel,decal:carDecal,map:mapTheme,wins:sodWins,hx:hapticsOn?1:0,tl:touchLeft?1:0,tt:touchTipSeen?1:0,dp:touchDpad?1:0})}catch(e){}};
 $('sn').onclick=()=>{muted=!muted;lb('sn',muted?'Off':'On');syncMusicBtns()};
 function arenaPanel(){
- openNavPanel('SELECT ARENA',MAP_THEMES.map((t,i)=>`<button class="nav-choice ${mapTheme===i?'active':''}" data-arena="${i}"><strong>${t.name}</strong><span>${t.sub}</span></button>`).join('')+'<p class="nav-note">Every arena plays the same size and rules — only the look changes. In multiplayer the party host picks the arena.</p>');
+ openNavPanel('SELECT ARENA',MAP_THEMES.map((t,i)=>`<button class="nav-choice ${mapTheme===i?'active':''}" data-arena="${i}"><strong>${t.name}</strong><span>${t.sub}</span></button>`).join('')+'  <p class="nav-note">Every arena has its own landmarks, weather and surface pattern, but the same size and rules. In multiplayer the party host picks the arena.</p>');
  $('navBody').querySelectorAll('[data-arena]').forEach(b=>b.onclick=()=>{applyMapTheme(+b.dataset.arena);sv();backToMainMenu()});
 }
 $('tb').onclick=()=>{TEAM=1-TEAM;lb('tb',TNM[TEAM]);if(st=='menu')setMenuCar()};
@@ -2855,6 +3771,7 @@ try{const o=JSON.parse(localStorage.sodl||'{}'),m=LS.find(a=>a[0]==o.l);
  if(o.cv===CAM_MIG&&typeof o.c=='boolean')ballCam=o.c;else ballCam=false;lb('cm',ballCam?CS[0]:CS[1]);if(o.hx===0)hapticsOn=false;touchLeft=!!o.tl;touchTipSeen=!!o.tt;touchDpad=(o.dp===undefined)?true:!!o.dp;applyTouchPrefs()}catch(e){}
 sv();
 lb('sn',muted?'Off':'On');lb('tb',TNM[TEAM]);applyArenaSize(MODE);applyMapTheme(mapTheme);if($('lname'))$('lname').value=myName;setMenuCar();
+function addPassXP(n){if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}passXP+=n;}
 function saveProgress(){if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}sv();renderPass();}
 function passTier(){return Math.min(30,Math.floor(passXP/250)+1)}
 function rewardUnlocked(i){return passTier()>=i+1}
@@ -2872,8 +3789,10 @@ function passIcon(n){
  return '🧊';
 }
 function renderPass(){
+ if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();try{sv()}catch(e){}}
  const tier=passTier(),within=passXP%250;
- $('passRefresh').textContent='Weekly pass · refreshes every Monday (UTC) · next reset '+(()=>{const d=new Date(),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()+(7-day));d.setUTCHours(0,0,0,0);return d.toLocaleDateString()})();
+ const nextReset=()=>{const d=new Date(),day=(d.getUTCDay()+6)%7;const n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day+7,0,0,0));return n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})+' 00:00 UTC'};
+ $('passRefresh').textContent='Weekly pass · Week of '+passWeek+' · resets '+nextReset();
  $('passLevel').textContent='TIER '+tier+' / 30';
  $('passXP').textContent=passXP+' XP';
  if($('passTierBig'))$('passTierBig').textContent=tier;
@@ -2956,6 +3875,7 @@ cars.forEach(c=>{
  pads.forEach(p=>{p.pulse+=dt*2.2;if(p.t<=0){p.g.rotation.z+=dt*.9;p.g.scale.setScalar(1+Math.sin(p.pulse)*.07);p.m.scale.setScalar(1+Math.sin(p.pulse)*.04)}});
  B.m.position.set(B.x,B.y,B.z);
  fxs(dt);
+ try{arenaLookFrame(ts,dt)}catch(e){}
  hero.visible=st=='menu';
  if(st=='menu'){
   const a=ts*.00026;
@@ -3198,7 +4118,7 @@ const ACCOUNT_API_BASE='https://sod-league.baileystudios2021.workers.dev';
 const DISCORD_APP_ID='1576029562469351484';
 const DISCORD_INSTALL_URL='https://discord.com/oauth2/authorize?client_id='+DISCORD_APP_ID+'&integration_type=1&scope=applications.commands';
 async function api(path,{method='GET',body}={}){const headers={};if(accountToken)headers.authorization='Bearer '+accountToken;if(body!==undefined)headers['content-type']='application/json';let r;try{r=await fetch(ACCOUNT_API_BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),mode:'cors',cache:'no-store'})}catch(e){throw Error('Cannot reach the Sod League account server. Check the Worker URL, deployment and allowed website origin.')}const d=await r.json().catch(()=>({error:'Account server returned an invalid response'}));if(!r.ok)throw Error(d.error||('Account server error ('+r.status+')'));return d}
-function localSavePayload(){return {careerXP,careerCredits,careerClaimed,achievements:[...achievementIds],sods:[...unlockedSods],sodsV:2,wins:sodWins,tokens:leagueTokens,hats:[...ownedHats],cars:[...ownedCars],decals:[...ownedDecals],name:playerName(),mode:MODE,team:TEAM,sod:mySod,hat:myHat,car:carModel,decal:carDecal,passXP,passWeek,matchLength:LEN,difficulty:DF,ballCam,muted}}
+function localSavePayload(){if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();}return {careerXP,careerCredits,careerClaimed,achievements:[...achievementIds],sods:[...unlockedSods],sodsV:2,wins:sodWins,tokens:leagueTokens,hats:[...ownedHats],cars:[...ownedCars],decals:[...ownedDecals],name:playerName(),mode:MODE,team:TEAM,sod:mySod,hat:myHat,car:carModel,decal:carDecal,passXP,passWeek,matchLength:LEN,difficulty:DF,ballCam,muted}}
 // Progress belongs to the account you sign into. Guest progress is imported
 // only into the first account this device ever creates (MIGRATED_KEY), and
 // signing in restores that account's own cloud save instead of merging the
@@ -3207,7 +4127,7 @@ const MIGRATED_KEY='sodleague_account_migrated';
 function resetCareer(){careerXP=0;careerCredits=0;careerClaimed=1;sodWins=0;achievementIds=new Set();unlockedSods=new Set([0,1,2]);leagueTokens=0;tokenWeek='';tokenTier=0;ownedHats=new Set();ownedCars=new Set();ownedDecals=new Set();passXP=0;passWeek=currentPassWeek();mySod=0;myHat=0;carModel=0;carDecal=0}
 function applyCloudSave(data,mode){if(mode==='replace')resetCareer();
  if(!data||typeof data!=='object'){saveCareerLocal();applyArenaSize(MODE);setMenuCar();paintAccountBillboards();return}
- careerXP=Math.max(careerXP,Number(data.careerXP)||0);careerCredits=Math.max(careerCredits,Number(data.careerCredits)||0);careerClaimed=Math.max(1,careerClaimed,Math.min(87,Number(data.careerClaimed)||0));if(Array.isArray(data.achievements))data.achievements.forEach(x=>{if(typeof x==='string')achievementIds.add(x)});if(Array.isArray(data.sods)&&Number(data.sodsV)>=2)data.sods.forEach(s=>{if(Number.isInteger(s)&&s>=0&&s<SOD_COUNT)unlockedSods.add(s)});if(Number.isFinite(data.wins))sodWins=Math.max(sodWins,data.wins|0);if(Number.isFinite(data.tokens))leagueTokens=Math.max(leagueTokens,data.tokens|0);if(Array.isArray(data.hats))data.hats.forEach(i=>{if(Number.isInteger(i))ownedHats.add(i)});if(Array.isArray(data.cars))data.cars.forEach(i=>{if(Number.isInteger(i))ownedCars.add(i)});if(Array.isArray(data.decals))data.decals.forEach(i=>{if(Number.isInteger(i))ownedDecals.add(i)});if([1,2,3,4,50].includes(data.mode))MODE=data.mode;if(data.team===0||data.team===1)TEAM=data.team;if(Number.isInteger(data.sod)&&data.sod>=0&&data.sod<SOD_COUNT)mySod=data.sod;if(Number.isInteger(data.hat)&&data.hat>=0&&data.hat<HAT_NAMES.length)myHat=data.hat;if(Number.isInteger(data.car)&&data.car>=0&&data.car<CAR_MODELS.length)carModel=data.car;if(Number.isInteger(data.decal)&&data.decal>=0&&data.decal<CAR_DECALS.length)carDecal=data.decal;if(Number.isFinite(data.passXP))passXP=Math.max(passXP,data.passXP);if(typeof data.passWeek==='string'&&data.passWeek===currentPassWeek())passWeek=data.passWeek;if(!unlockedSods.has(mySod))mySod=0;saveCareerLocal();applyArenaSize(MODE);setMenuCar();paintAccountBillboards()}
+ careerXP=Math.max(careerXP,Number(data.careerXP)||0);careerCredits=Math.max(careerCredits,Number(data.careerCredits)||0);careerClaimed=Math.max(1,careerClaimed,Math.min(87,Number(data.careerClaimed)||0));if(Array.isArray(data.achievements))data.achievements.forEach(x=>{if(typeof x==='string')achievementIds.add(x)});if(Array.isArray(data.sods)&&Number(data.sodsV)>=2)data.sods.forEach(s=>{if(Number.isInteger(s)&&s>=0&&s<SOD_COUNT)unlockedSods.add(s)});if(Number.isFinite(data.wins))sodWins=Math.max(sodWins,data.wins|0);if(Number.isFinite(data.tokens))leagueTokens=Math.max(leagueTokens,data.tokens|0);if(Array.isArray(data.hats))data.hats.forEach(i=>{if(Number.isInteger(i))ownedHats.add(i)});if(Array.isArray(data.cars))data.cars.forEach(i=>{if(Number.isInteger(i))ownedCars.add(i)});if(Array.isArray(data.decals))data.decals.forEach(i=>{if(Number.isInteger(i))ownedDecals.add(i)});if([1,2,3,4,50].includes(data.mode))MODE=data.mode;if(data.team===0||data.team===1)TEAM=data.team;if(Number.isInteger(data.sod)&&data.sod>=0&&data.sod<SOD_COUNT)mySod=data.sod;if(Number.isInteger(data.hat)&&data.hat>=0&&data.hat<HAT_NAMES.length)myHat=data.hat;if(Number.isInteger(data.car)&&data.car>=0&&data.car<CAR_MODELS.length)carModel=data.car;if(Number.isInteger(data.decal)&&data.decal>=0&&data.decal<CAR_DECALS.length)carDecal=data.decal;if(typeof data.passWeek==='string'&&data.passWeek===currentPassWeek()){passWeek=data.passWeek;if(Number.isFinite(data.passXP))passXP=Math.max(passXP,data.passXP);}else{passXP=0;passWeek=currentPassWeek();}if(!unlockedSods.has(mySod))mySod=0;saveCareerLocal();applyArenaSize(MODE);setMenuCar();paintAccountBillboards()}
 async function syncCloudSave(){if(!accountToken)return;try{await api('/api/save',{method:'PUT',body:{save:localSavePayload()}})}catch(e){console.warn('Sod League cloud save:',e.message)}}
 async function refreshAccount(){if(!accountToken){paintAccountBillboards();updateProfileBadge();return}try{const meData=await api('/api/me');accountUser=meData.user;resetCareer();if(Array.isArray(meData.achievements))meData.achievements.forEach(x=>achievementIds.add(x));const saved=await api('/api/save');applyCloudSave(saved.save,'replace');unlockAchievement('account_created');try{const p=await api('/api/profile');myBio=p.bio||'';myPfp=p.pfp||null}catch(e){}}catch(e){console.warn('Sod League account restore:',e.message);if(/sign in again|not signed in/i.test(e.message)){accountToken='';accountUser=null;localStorage.removeItem('sod_account_token')}}paintAccountBillboards();updateProfileBadge()}
 function sodSwatch(i){return i===BK_SOD?'#5a34c8':'hsl('+((i*47)%360)+'deg,55%,38%)'}
@@ -3596,6 +4516,7 @@ pruneSodsOnce();
 
 // ---------- league tokens from the pass ----------
 function grantPassTokens(){
+ if(passWeek!==currentPassWeek()){passXP=0;passWeek=currentPassWeek();try{sv()}catch(e){}}
  const wk=(typeof currentPassWeek==='function')?currentPassWeek():'';
  if(tokenWeek!==wk){tokenWeek=wk;tokenTier=0}
  const tier=passTier();
@@ -4024,7 +4945,7 @@ function matchSetupPanel(){
  openNavPanel('MATCH SETUP',`
   <div class="setup-block"><span class="setup-kicker">Mode & arena size</span><div class="setup-grid">${SETUP_MODES.map(o=>`<button class="setup-opt${MODE===o.v?' on':''}" data-mode="${o.v}" aria-pressed="${MODE===o.v}"><b>${o.n}</b><span>${o.s}</span></button>`).join('')}</div></div>
   <div class="setup-block"><span class="setup-kicker">Arena look · pitch size never changes</span><div class="setup-grid arenas">${MAP_THEMES.map((t,i)=>`<button class="setup-opt${mapTheme===i?' on':''}" data-arena="${i}" aria-pressed="${mapTheme===i}"><b>${t.name}</b><span>${t.sub}</span></button>`).join('')}</div></div>
-  <p class="nav-note">Arena looks only repaint the turf, sky, lighting and boost pads — the pitch, rules and physics stay the same for every mode. In a party the host picks the look for everyone.</p>`);
+  <p class="nav-note">Each arena is its own place: gold gates, ice spires, desert mesas, a neon skyline or jungle ruins, plus its own weather and surface. The pitch, rules and physics stay the same for every mode. In a party the host picks the look for everyone.</p>`);
  const body=$('navBody');
  body.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
   const v=Number(b.dataset.mode);if(![1,2,3,4,50].includes(v))return;
@@ -4039,7 +4960,7 @@ function matchSetupPanel(){
 function hubPanel(){
  openNavPanel('CUSTOMISE',`
   <div class="hub-grid">
-   <button class="hub-card gold" data-hub="pass"><span class="hub-ico">🏆</span><b>League Pass</b><em>Season 01 · Tier ${passTier()} of 30 · ${passXP} XP</em><span class="hub-go">VIEW REWARDS →</span></button>
+   <button class="hub-card gold" data-hub="pass"><span class="hub-ico">🏆</span><b>League Pass</b><em>Season 02 · Tier ${passTier()} of 30 · ${passXP} XP</em><span class="hub-go">VIEW REWARDS →</span></button>
    <button class="hub-card" data-hub="locker"><span class="hub-ico">🔧</span><b>Locker</b><em>${SOD.names[mySod]} · ${HAT_NAMES[myHat]} · ${CAR_MODELS[carModel]}</em><span class="hub-go">EQUIP →</span></button>
    <button class="hub-card" data-hub="shop"><span class="hub-ico">🛒</span><b>Item Shop</b><em>◆ ${leagueTokens} League Tokens to spend</em><span class="hub-go">SPEND →</span></button>
   </div>
@@ -4174,4 +5095,1416 @@ $('lname').onchange=()=>{
  setTimeout(check,2500);setInterval(check,60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('focus',check);window.addEventListener('online',check);
 })();
-</script></body></html>
+</script><script id="v2-script">
+/* ==========================================================================
+   SOD LEAGUE 2.0 · TURF STORM — local-only expansion layer
+   No server calls. All new progress is stored in this browser (localStorage).
+   Existing accounts, lobbies, friends, shop and networking are untouched.
+   ========================================================================== */
+(function(){
+'use strict';
+const D=document, $id=id=>D.getElementById(id);
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isTouch=()=>{try{return typeof touchDevice==='function'&&touchDevice()}catch(e){return false}};
+const touchUI=()=>D.body.classList.contains('touch-device');
+const safeSfx=name=>{try{sfx(name)}catch(e){}};
+const safeFlash=(txt,life,col)=>{try{flash(txt,life,col)}catch(e){}};
+const safeVib=ms=>{try{vib(ms)}catch(e){}};
+
+/* ---------------------------------------------------------------- state */
+const V2_KEY='sodleague_v2_turfstorm';
+const DEF_STATE={
+  credits:250,xp:0,rp:0,wins:0,losses:0,draws:0,streak:0,bestRp:0,
+  goals:0,demos:0,matches:0,powerups:0,academies:0,
+  trail:0,title:0,trails:[0],titles:[0],divClaimed:[0],
+  trialDate:'',trialProg:{},trialClaimed:{},lastDrill:'',
+  mode:1,tour:[],
+  flags:{assist:true,coach:true,radar:true,shake:true,quality:1,vfx:true,ballcamTip:false,lowg:false},
+  touchVer:2
+};
+let V2=JSON.parse(JSON.stringify(DEF_STATE));
+function loadV2(){
+  let raw=null;
+  try{raw=JSON.parse(localStorage.getItem(V2_KEY)||'null')}catch(e){}
+  if(raw&&typeof raw==='object'){
+    V2=Object.assign({},DEF_STATE,raw);
+    V2.flags=Object.assign({},DEF_STATE.flags,raw.flags||{});
+    V2.trialProg=(raw.trialProg&&typeof raw.trialProg==='object')?raw.trialProg:{};
+    V2.trialClaimed=(raw.trialClaimed&&typeof raw.trialClaimed==='object')?raw.trialClaimed:{};
+    V2.trails=Array.isArray(raw.trails)&&raw.trails.length?raw.trails.filter(x=>Number.isInteger(x)&&x>=0&&x<6):[0];
+    V2.titles=Array.isArray(raw.titles)&&raw.titles.length?raw.titles.filter(x=>Number.isInteger(x)&&x>=0&&x<5):[0];
+    V2.divClaimed=Array.isArray(raw.divClaimed)?raw.divClaimed.filter(Number.isInteger):[0];
+    V2.tour=Array.isArray(raw.tour)?raw.tour.filter(x=>Number.isInteger(x)&&x>=0&&x<MAP_THEMES.length):[];
+    if(!V2.trails.includes(0))V2.trails.unshift(0);
+    if(!V2.titles.includes(0))V2.titles.unshift(0);
+  }else{V2.credits=250}
+  V2.trail=clampN(V2.trail|0,0,TRAILS.length-1);
+  V2.title=clampN(V2.title|0,0,TITLES.length-1);
+  if(!V2.trails.includes(V2.trail))V2.trail=0;
+  if(!V2.titles.includes(V2.title))V2.title=0;
+  V2.mode=[1,2,3,4].includes(V2.mode)?V2.mode:1;
+  ['credits','xp','rp','wins','losses','draws','streak','bestRp','goals','demos','matches','powerups','academies'].forEach(k=>{V2[k]=Math.max(0,Number(V2[k])||0)});
+}
+function saveV2(){try{localStorage.setItem(V2_KEY,JSON.stringify(V2))}catch(e){}}
+
+/* ---------------------------------------------------------------- content */
+const TRAILS=[
+  {n:'Classic Flame',col:0xffb347,css:'#ffb347',price:0,d:'Warm orange boost flame. Classic look.'},
+  {n:'Toxic Lime',col:0x9bff4a,css:'#9bff4a',price:350,d:'Bright green flame. Hard to miss.'},
+  {n:'Cryo Blue',col:0x5fd8ff,css:'#5fd8ff',price:450,d:'Cold electric-blue plasma flame.'},
+  {n:'Ultra Violet',col:0xb47cff,css:'#b47cff',price:650,d:'Deep purple flame for night games.'},
+  {n:'Hot Pink',col:0xff5fd8,css:'#ff5fd8',price:800,d:'Loud pink 2.0 boost flame.'},
+  {n:'Solar Gold',col:0xffe36b,css:'#ffe36b',price:1100,d:'Golden flame for the top of the ladder.'}
+];
+const TITLES=[
+  {n:'ROOKIE',price:0,d:'Everyone starts here.'},
+  {n:'CONTENDER',price:400,d:'Show that you are here to compete.'},
+  {n:'STRIKER',price:650,d:'For players who love to score.'},
+  {n:'TURF TITAN',price:900,d:'A big name on the pitch.'},
+  {n:'2.0 LEGEND',price:1500,d:'The top title of Turf Storm.'}
+];
+const DIVS=[
+  {n:'BRONZE',short:'BRZ',min:0,color:'#d09263'},
+  {n:'SILVER',short:'SLV',min:300,color:'#cad9e8'},
+  {n:'GOLD',short:'GLD',min:700,color:'#ffd86b'},
+  {n:'DIAMOND',short:'DIA',min:1200,color:'#7fe6ff'},
+  {n:'CHAMPION',short:'CHM',min:1800,color:'#ff7ae0'},
+  {n:'LEGEND',short:'LGD',min:2500,color:'#a6ff74'}
+];
+const TRIAL_POOL=[
+  {id:'goals',label:'Score 3 goals',stat:'goals',goal:3,reward:150,ico:'⚽'},
+  {id:'wins',label:'Win 2 matches',stat:'wins',goal:2,reward:220,ico:'🏆'},
+  {id:'play',label:'Play 3 matches',stat:'matches',goal:3,reward:120,ico:'🎮'},
+  {id:'power',label:'Use 3 power-ups',stat:'powerups',goal:3,reward:160,ico:'⚡'},
+  {id:'demos',label:'Get 2 demolitions',stat:'demos',goal:2,reward:150,ico:'💥'},
+  {id:'drills',label:'Finish the Coach Drill',stat:'drills',goal:1,reward:180,ico:'🎓'}
+];
+const V2_POWERS={
+  over:{n:'Turbo Surge',ico:'⚡',col:0xffd86b,label:'TURBO SURGE!',tip:'Infinite boost for 8 seconds'},
+  magnet:{n:'Ball Magnet',ico:'🧲',col:0x7dffdf,label:'BALL MAGNET!',tip:'The ball pulls toward you for 8 seconds'},
+  shock:{n:'Shockwave',ico:'💥',col:0xff5fd8,label:'SHOCKWAVE!',tip:'Blast nearby enemies and push the ball at goal'},
+  freeze:{n:'Deep Freeze',ico:'❄',col:0x7fdcff,label:'DEEP FREEZE!',tip:'Enemy cars slow down for 5 seconds'},
+  mega:{n:'Mega Ball',ico:'◉',col:0x9bff4a,label:'MEGA BALL!',tip:'A giant ball and stronger hits for 8 seconds'},
+  double:{n:'Double Goal',ico:'×2',col:0xffb347,label:'DOUBLE GOAL!',tip:'Your next goal counts twice'}
+};
+const POWER_KEYS=['over','magnet','shock','freeze','mega','double'];
+const POWER_FX={over:'over',magnet:'magnet',freeze:'freeze',mega:'mega',double:'double'};
+const DRILL_STEPS=[
+  {id:'drive',ico:'▲',label:'Drive forward',hint:'Stick up / W'},
+  {id:'boost',ico:'»',label:'Hold BOOST for 1 second',hint:'BOOST / Shift'},
+  {id:'jump',ico:'↑',label:'Jump once',hint:'JUMP / Space'},
+  {id:'flip',ico:'↻',label:'Jump again in the air to flip',hint:'TAP JUMP twice'},
+  {id:'touch',ico:'●',label:'Touch the ball',hint:'Drive to the ball'},
+  {id:'goal',ico:'★',label:'Score a goal',hint:'Shoot at ORANGE'}
+];
+
+/* ---------------------------------------------------------------- helpers */
+const todayStr=()=>{try{return new Date().toISOString().slice(0,10)}catch(e){return '2026-01-01'}};
+function divOf(rp){
+  let idx=0;
+  for(let i=0;i<DIVS.length;i++){if(rp>=DIVS[i].min)idx=i}
+  const cur=DIVS[idx],next=DIVS[idx+1];
+  const p=next?clampN((rp-cur.min)/(next.min-cur.min),0,1):1;
+  return {idx,cur,next,p,into:Math.max(0,rp-cur.min),need:next?next.min-cur.min:0};
+}
+function ensureTrials(){
+  const t=todayStr();
+  if(V2.trialDate!==t){V2.trialDate=t;V2.trialProg={};V2.trialClaimed={};saveV2()}
+}
+function trialDefs(){
+  ensureTrials();
+  let h=7;const ds=todayStr();
+  for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;
+  return [0,2,4].map(o=>TRIAL_POOL[(h+o)%TRIAL_POOL.length]);
+}
+function trialState(d){
+  ensureTrials();
+  const prog=Math.min(d.goal,V2.trialProg[d.id]|0);
+  return {prog,goal:d.goal,claimed:!!V2.trialClaimed[d.id],done:prog>=d.goal};
+}
+function tickTrial(stat,n){
+  n=n||1;
+  const defs=trialDefs();
+  let changed=false;
+  defs.forEach(d=>{
+    if(d.stat!==stat||V2.trialClaimed[d.id])return;
+    const cur=V2.trialProg[d.id]|0;
+    if(cur<d.goal){V2.trialProg[d.id]=Math.min(d.goal,cur+n);changed=true}
+  });
+  if(changed){saveV2();if(deckOpen)renderDeck(true)}
+}
+function reward(cr,xp){
+  V2.credits=Math.max(0,V2.credits+(cr|0));
+  V2.xp=Math.max(0,V2.xp+(xp|0));
+  saveV2();updateWallet();
+}
+function opsLevel(){return Math.floor(V2.xp/600)+1}
+function applyTrailToCar(c){
+  if(!c||!c.m||!c.m.userData)return;
+  const f=c.m.userData.f,t=TRAILS[V2.trail]||TRAILS[0];
+  if(f&&f.material&&f.material.color)f.material.color.setHex(t.col);
+}
+function applyTrails(){
+  try{
+    if(typeof st!=='undefined'&&st==='menu'){if(cars[0])applyTrailToCar(cars[0])}
+    else if(cars[me])applyTrailToCar(cars[me]);
+  }catch(e){}
+}
+function updateRankChip(){
+  const el=$id('v2RankChip');if(!el)return;
+  const d=divOf(V2.rp);
+  el.textContent=d.cur.n+' · '+V2.rp+' RP';
+  el.style.borderColor=d.cur.color+'66';
+  el.style.color=d.cur.color;
+}
+function updateWallet(){
+  const cr=$id('v2Credits'),rk=$id('v2Rank'),rp=$id('v2Rp'),lv=$id('v2OpsLevel');
+  if(cr)cr.textContent=V2.credits.toLocaleString();
+  const d=divOf(V2.rp);
+  if(rk){rk.textContent=d.cur.n;rk.style.color=d.cur.color}
+  if(rp)rp.textContent=V2.rp+' RP';
+  if(lv)lv.textContent='Turf Storm · Ops Lvl '+opsLevel();
+  updateRankChip();
+}
+
+/* ---------------------------------------------------------------- DOM */
+function buildDom(){
+  const mn=$id('mn');
+  if(mn&&!$id('v2Open')){
+    const brand=mn.querySelector('.brand');
+    if(brand&&!brand.querySelector('.v2-ver'))brand.insertAdjacentHTML('beforeend','<span class="v2-brandname"><b>SOD LEAGUE</b><small>Season 02 · Turf Storm</small></span><span class="v2-ver">2.0 <i>◆</i> TURF STORM</span>');
+    const op=$id('op');
+    if(op&&!mn.querySelector('.v2-seasonbar'))op.insertAdjacentHTML('afterend',`<div class="v2-seasonbar"><span class="lab">2.0 Update · Turf Storm</span><span class="chip">Season 02</span></div>`);
+    const go=$id('go');
+    const btn=`<button class="mi v2-ops" id="v2Open" data-d="Open the 2.0 Ops Deck: Rumble, Garage, Trials, Ladder, Academy and Lab."><i>Ops Deck<b>2.0 Hub</b></i></button>`;
+    if(go&&go.parentNode===mn)go.insertAdjacentHTML('beforebegin',btn);else mn.insertAdjacentHTML('afterbegin',btn);
+    if(op&&!$id('v2Result'))op.insertAdjacentHTML('afterend',`<div class="v2-result" id="v2Result"></div>`);
+  }
+  const openBtn=$id('v2Open');
+  if(openBtn)openBtn.onclick=()=>openDeck('play');
+  if(openBtn){
+    openBtn.addEventListener('mouseenter',()=>{const ds=$id('ds');if(ds)ds.textContent=openBtn.dataset.d||''});
+    openBtn.addEventListener('focus',()=>{const ds=$id('ds');if(ds)ds.textContent=openBtn.dataset.d||''});
+  }
+  const news=$id('news');
+  if(news){
+    news.classList.add('v2-news');
+    news.innerHTML=`
+      <div class="nb"><img src="assets/logo.png" alt=""><b>Sod League 2.0</b><em>Turf Storm</em></div>
+      <div class="nk">2.0 Update · New</div>
+      <h2>TURF<br>STORM</h2>
+      <p class="nlead">Every arena is now its own world. Grab wild power-ups in Rumble, win the new Arena Tour, and press H for Photo Mode.</p>
+      <div class="v2-newsgrid">
+        <b>ARENA TOUR<small>5 living venues</small></b>
+        <b>RUMBLE RAMPAGE<small>6 power-ups</small></b>
+        <b>OPS DECK<small>New 2.0 hub</small></b>
+        <b>PHOTO MODE<small>Press H in a match</small></b>
+      </div>
+      <div class="nsec"><h3>Easy on mobile</h3><p>One big stick drives and steers. Two big buttons jump and boost. The Coach tells you the next move. The Coach Drill teaches you step by step.</p></div>
+      <div class="nsec"><h3>How to win</h3><p>Drive with WASD or the stick. Jump and flip with Space or JUMP. Hold Shift or BOOST to go faster. Big pads give 100 boost, small pads give 12.</p></div>
+      <div class="nlogos"><span>Rumble</span><span>Ladder</span><span>Academy</span></div>`;
+  }
+  const wel=D.querySelector('#ov .wel');if(wel)wel.textContent='Welcome to Sod League 2.0!';
+  if(wel&&!$id('v2RankChip'))wel.insertAdjacentHTML('afterend','<span id="v2RankChip" title="Ranked division and RP">BRONZE · 0 RP</span>');
+  // in-match widgets
+  D.body.insertAdjacentHTML('beforeend',`
+    <canvas id="v2Radar" width="232" height="320" aria-label="Pitch radar"></canvas>
+    <div id="v2Fx" aria-live="polite"></div>
+    <div id="v2Speed"><b id="v2SpeedVal">0</b><span>KM/H</span><em id="v2SpeedTitle">ROOKIE</em></div>
+    <div id="v2Coach" aria-live="polite">
+      <span class="v2-coach-ico" id="v2CoachIco">▸</span>
+      <div class="v2-coach-txt"><b id="v2CoachK">COACH</b><span id="v2CoachT">Push the stick to drive.</span></div>
+      <button type="button" id="v2CoachHelp" aria-label="Open quick help">?</button>
+    </div>
+    <div id="v2Drill" aria-live="polite"></div>
+    <div id="v2Deck" role="dialog" aria-modal="true" aria-label="Sod League 2.0 Ops Deck">
+      <div class="v2-shell">
+        <div class="v2-top">
+          <div class="v2-brand"><img src="assets/logo.png" alt=""><div class="v2-brand-txt"><b>SOD LEAGUE</b><span id="v2OpsLevel">Turf Storm · Ops Lvl 1</span></div><span class="v2-pill">2.0</span></div>
+          <div class="v2-wallet">
+            <span class="cred"><small>Credits</small><b id="v2Credits">0</b></span>
+            <span class="rank"><small>Rank</small><b id="v2Rank">BRONZE</b></span>
+            <span><small>Rating</small><b id="v2Rp">0 RP</b></span>
+          </div>
+          <button class="v2-x" id="v2Close" aria-label="Close Ops Deck">✕</button>
+        </div>
+        <div class="v2-tabs" id="v2Tabs" role="tablist">
+          <button class="v2-tab on" data-v2tab="play" role="tab"><i>🎮</i>Play</button>
+          <button class="v2-tab" data-v2tab="garage" role="tab"><i>🎨</i>Garage</button>
+          <button class="v2-tab" data-v2tab="trials" role="tab"><i>🎯</i>Trials</button>
+          <button class="v2-tab" data-v2tab="ladder" role="tab"><i>🏆</i>Ladder</button>
+          <button class="v2-tab" data-v2tab="academy" role="tab"><i>🎓</i>Academy</button>
+          <button class="v2-tab" data-v2tab="lab" role="tab"><i>🧪</i>Lab 2.0</button>
+        </div>
+        <div class="v2-body" id="v2Body"></div>
+      </div>
+    </div>
+    <div id="v2QuickHelp" role="dialog" aria-modal="true" aria-label="Quick help">
+      <div class="v2-help-card">
+        <span class="v2-kicker">Sod League 2.0 · Quick help</span>
+        <h3>Four moves. That is the game.</h3>
+        <p>Learn these moves one at a time. The Coach shows you the same tips while you play.</p>
+        <div class="v2-help-row"><span class="big">◀ ▶</span><div><b>1 · DRIVE AND STEER</b><small>Push the stick where you want to go. With Rookie Assist on, your car drives forward when you push left or right. Pull down to brake or reverse.</small></div></div>
+        <div class="v2-help-row"><span class="big">»</span><div><b>2 · BOOST</b><small>Hold BOOST to go much faster. Watch the boost bar. Drive over glowing pads to refill it. Big pads give 100 boost, small pads give 12.</small></div></div>
+        <div class="v2-help-row"><span class="big">↑</span><div><b>3 · JUMP AND FLIP</b><small>Tap JUMP to jump. Tap JUMP again in the air to flip. A flip hits the ball much harder. On a keyboard, press Space twice.</small></div></div>
+        <div class="v2-help-row"><span class="big">◎</span><div><b>4 · AIM AND SCORE</b><small>Hit the ball into the ORANGE goal. Tap CAM to keep the ball in view. On a keyboard use W A S D, Space, Shift and C.</small></div></div>
+        <button class="v2-btn wide" id="v2HelpClose">GOT IT</button>
+      </div>
+    </div>`);
+  const lg=$id('login');if(lg&&!lg.querySelector('.v2-login-stamp'))lg.insertAdjacentHTML('beforeend','<div class="v2-login-stamp"><b>2.0</b> Turf Storm</div>');
+}
+
+/* ---------------------------------------------------------------- Ops Deck */
+let deckOpen=false,deckTab='play',helpOpen=false,helpPaused=false,resetArmed=0,photoMode=false;
+function setPhotoMode(v,quiet){
+  photoMode=!!v;D.body.classList.toggle('photo-mode',photoMode);
+  try{cars.forEach(c=>{if(c.nameTag)c.nameTag.visible=!photoMode})}catch(e){}
+  if(!quiet)safeFlash(photoMode?'PHOTO MODE ON · PRESS H TO EXIT':'PHOTO MODE OFF',1.5,'#7dffdf');
+}
+function openDeck(tab){
+  if(tab)deckTab=tab;
+  deckOpen=true;
+  const d=$id('v2Deck');if(!d)return;
+  d.classList.add('open');
+  renderDeck(false);
+  try{$id('v2Close').focus({preventScroll:true})}catch(e){}
+}
+function closeDeck(silent){
+  if(!deckOpen&&!$id('v2Deck'))return;
+  deckOpen=false;
+  const d=$id('v2Deck');if(d)d.classList.remove('open');
+}
+function renderDeck(keepScroll){
+  if(!deckOpen)return;
+  ensureTrials();updateWallet();
+  D.querySelectorAll('#v2Tabs .v2-tab').forEach(b=>b.classList.toggle('on',b.dataset.v2tab===deckTab));
+  const body=$id('v2Body');if(!body)return;
+  const sc=body.scrollTop;
+  const r={play:playPane,garage:garagePane,trials:trialsPane,ladder:ladderPane,academy:academyPane,lab:labPane}[deckTab]||playPane;
+  body.innerHTML=`<section class="v2-pane on">${r()}</section>`;
+  body.scrollTop=keepScroll?sc:0;
+}
+function lenLabel(){try{return (LS.find(a=>a[0]===LEN)||[0,'5 min'])[1]}catch(e){return '5 min'}}
+function skillLabel(){try{return DS[DF]||'Pro'}catch(e){return 'Pro'}}
+function teamLabel(){try{return TNM[TEAM]||'Blue'}catch(e){return 'Blue'}}
+function arenaLabel(){try{return (MAP_THEMES[mapTheme]||{name:'League Stadium'}).name}catch(e){return 'League Stadium'}}
+function modeName(n){return ({1:'1V1 Soccar',2:'2V2 Skirmish',3:'3V3 Soccar',4:'4V4 Soccar',5:'50V50 Onslaught'})[n]||'Soccar'}
+function modeShort(n){return ({1:'1V1',2:'2V2',3:'3V3',4:'4V4'})[n]||'1V1'}
+
+function playPane(){
+  const n=[1,2,3,4].includes(V2.mode)?V2.mode:1;
+  let nextTour=-1;for(let i=0;i<MAP_THEMES.length;i++){if(!V2.tour.includes(i)){nextTour=i;break}}
+  const tourDone=V2.tour.length,allTour=nextTour<0;
+  const tourCard=`  <div class="v2-card v2-tour">
+    <span class="v2-tag gold">New · Arena Tour</span>
+    <div class="v2-card-top"><span class="v2-ico">🗺</span><div><h3>Arena Tour · ${tourDone}/${MAP_THEMES.length}</h3><p>Win one match in each arena to clear the tour. Each first win pays <b>+120 CR</b>. Clear all five for <b>+400 CR</b> and <b>+180 XP</b>.</p></div></div>
+    <div class="v2-tour-stops">
+      ${MAP_THEMES.map((m,i)=>`<span class="v2-tour-stop${V2.tour.includes(i)?' done':''}${i===nextTour?' next':''}"><i>${V2.tour.includes(i)?'✓':i+1}</i><b>${esc(m.name)}</b><small>${esc(m.sub)}</small></span>`).join('')}
+    </div>
+    <div class="v2-tour-actions">
+      ${allTour?'<span class="v2-tour-done">✓ TOUR COMPLETE · EVERY ARENA CLEARED</span>':`<button class="v2-btn gold" data-v2act="tour">START TOUR MATCH · ${esc(MAP_THEMES[nextTour].name.toUpperCase())} ▸</button><span>Quick 1v1 soccer against bots in the next arena. Team, skill and match length use your current settings.</span>`}
+    </div>
+  </div>`;
+  return `
+  <div class="v2-quick">
+    <span class="v2-kicker">Quick play</span>
+    <h3>${modeName(n)}</h3>
+    <p>Play ${n}v${n} against bots. Pick a size, then press play. Team, bot skill and match length use your current settings.</p>
+    <div class="v2-quick-row">
+      <div class="v2-modes" role="group" aria-label="Team size">
+        ${[1,2,3,4].map(v=>`<button class="v2-mode${v===n?' on':''}" data-v2act="mode" data-mode="${v}" aria-pressed="${v===n}">${modeShort(v)}</button>`).join('')}
+      </div>
+      <button class="v2-btn" data-v2act="start" data-mode="${n}" data-rumble="0">PLAY ${modeShort(n)} ▸</button>
+    </div>
+    <div class="v2-quick-meta">
+      <button class="v2-mode" data-v2act="team" title="Change team">Team · ${esc(teamLabel())}</button>
+      <button class="v2-mode" data-v2act="skill" title="Change bot skill">Bots · ${esc(skillLabel())}</button>
+      <button class="v2-mode" data-v2act="length" title="Change match length">Length · ${esc(lenLabel())}</button>
+      <span>Arena · ${esc(arenaLabel())}</span>
+    </div>
+  </div>
+  <div class="v2-grid">
+    ${tourCard}
+    <div class="v2-card rumble">
+      <span class="v2-tag">New in 2.0</span>
+      <div class="v2-card-top"><span class="v2-ico">✦</span><div><h3>Rumble Rampage</h3><p>3v3 soccer with wild power-up orbs on the pitch. Drive through an orb to grab it.</p></div></div>
+      <div class="v2-powerlist">
+        ${POWER_KEYS.map(k=>`<b><i>${V2_POWERS[k].ico}</i>${esc(V2_POWERS[k].n)}<small>${k==='shock'?'Instant blast':k==='double'?'Next goal ×2':k==='freeze'?'5 sec slow':k==='over'?'8 sec boost':k==='magnet'?'8 sec pull':'8 sec big'}</small></b>`).join('')}
+      </div>
+      <ul class="v2-list"><li>3v3 soccer</li><li>Bots</li><li>Power-ups for you</li><li>Best for fun</li></ul>
+      <button class="v2-btn pink" data-v2act="start" data-mode="3" data-rumble="1">START RUMBLE · 3V3 ▸</button>
+    </div>
+    <div class="v2-card onslaught">
+      <span class="v2-tag gold">Chaos</span>
+      <div class="v2-card-top"><span class="v2-ico">⚔</span><div><h3>50v50 Onslaught</h3><p>The huge 50v50 Deathmatch. Ram enemy cars to demolish them. The first team to 500 eliminations wins.</p></div></div>
+      <ul class="v2-list"><li>50 vs 50</li><li>Huge arena</li><li>First to 500</li><li>Use boost to ram</li></ul>
+      <button class="v2-btn gold" data-v2act="start" data-mode="50" data-rumble="0">START 50V50 ▸</button>
+    </div>
+    <div class="v2-card">
+      <span class="v2-tag mint">Learn to master</span>
+      <div class="v2-card-top"><span class="v2-ico">🎓</span><div><h3>Academy Coach Drill</h3><p>A quiet practice pitch. Finish six simple steps: drive, boost, jump, flip, touch the ball and score.</p></div></div>
+      <ul class="v2-list"><li>Free play</li><li>No timer</li><li>6 steps</li><li>+150 CR</li></ul>
+      <button class="v2-btn" data-v2act="drill">START COACH DRILL ▸</button>
+    </div>
+    <div class="v2-card free">
+      <span class="v2-tag mint">No pressure</span>
+      <div class="v2-card-top"><span class="v2-ico">◎</span><div><h3>Free Play</h3><p>Just you, the ball and the pitch. Practice shots and aerials. Press R or use the pause menu to reset.</p></div></div>
+      <ul class="v2-list"><li>No clock</li><li>No bots</li><li>Full boost</li><li>Practice</li></ul>
+      <button class="v2-btn alt" data-v2act="free">PLAY FREE ▸</button>
+    </div>
+  </div>
+  <p class="v2-note">All 2.0 rewards are saved on this device. Download the page again only if you clear your browser data. Existing accounts, League Pass, shop, friends and multiplayer parties still work as before.</p>`;
+}
+
+function garagePane(){
+  const trails=TRAILS.map((t,i)=>{
+    const owned=V2.trails.includes(i),on=V2.trail===i,can=V2.credits>=t.price;
+    const action=owned?(on?'<span class="sel">✓ EQUIPPED</span>':`<button class="v2-btn sm" data-v2act="trail" data-i="${i}">EQUIP</button>`):`<button class="v2-btn sm ${can?'gold':'alt'}" data-v2act="trail" data-i="${i}" ${can?'':'disabled'}>BUY · ${t.price} CR</button>`;
+    return `<div class="v2-item${on?' on':''}${owned?'':' locked'}"><div class="v2-swatch" style="--sw:${t.css}"></div><b>${esc(t.n)}</b><small>${esc(t.d)}</small>${action}</div>`;
+  }).join('');
+  const titles=TITLES.map((t,i)=>{
+    const owned=V2.titles.includes(i),on=V2.title===i,can=V2.credits>=t.price;
+    const action=owned?(on?'<span class="sel">✓ EQUIPPED</span>':`<button class="v2-btn sm" data-v2act="title" data-i="${i}">EQUIP</button>`):`<button class="v2-btn sm ${can?'gold':'alt'}" data-v2act="title" data-i="${i}" ${can?'':'disabled'}>BUY · ${t.price} CR</button>`;
+    return `<div class="v2-item${on?' on':''}${owned?'':' locked'}"><div class="v2-swatch" style="--sw:${owned?'#7dffdf':'#63788c'}"></div><b>${esc(t.n)}</b><small>${esc(t.d)}</small>${action}</div>`;
+  }).join('');
+  return `
+  <div class="v2-head"><div><span class="v2-kicker">Turf Storm Garage</span><h2>LOOK FAST. HIT HARD.</h2><p>Spend Credits on boost trail colors and player titles. Everything here is cosmetic and saved on this device.</p></div><div class="v2-wallet"><span class="cred"><small>Credits</small><b>${V2.credits.toLocaleString()}</b></span></div></div>
+  <div class="v2-subhead"><h4>BOOST TRAILS</h4><span>Current: ${esc(TRAILS[V2.trail].n)}</span></div>
+  <div class="v2-items">${trails}</div>
+  <div class="v2-subhead"><h4>PLAYER TITLES</h4><span>Current: ${esc(TITLES[V2.title].n)}</span></div>
+  <div class="v2-items">${titles}</div>
+  <div class="v2-subhead"><h4>MORE LOOKS</h4><span>Your existing collection is still here</span></div>
+  <div class="v2-quick-row">
+    <button class="v2-btn alt" data-v2act="locker">OPEN FULL LOCKER</button>
+    <button class="v2-btn alt" data-v2act="pass">OPEN LEAGUE PASS</button>
+    <button class="v2-btn alt" data-v2act="shop">OPEN ITEM SHOP</button>
+  </div>`;
+}
+
+function trialsPane(){
+  const defs=trialDefs();
+  const rows=defs.map(d=>{
+    const s=trialState(d),pct=Math.round(s.prog/s.goal*100);
+    let btn;
+    if(s.claimed)btn='<button class="v2-btn sm alt" disabled>CLAIMED ✓</button>';
+    else if(s.done)btn=`<button class="v2-btn sm gold" data-v2act="claim" data-id="${d.id}">CLAIM +${d.reward} CR</button>`;
+    else btn='<button class="v2-btn sm alt" disabled>IN PROGRESS</button>';
+    return `<div class="v2-trial${s.claimed?' done':''}">
+      <span class="tic">${d.ico}</span>
+      <div><b>${esc(d.label)}</b><small>${s.claimed?'Reward claimed today.':(s.done?'Complete! Claim your Credits.':'Progress '+s.prog+' / '+s.goal+' · Resets daily')}</small><div class="v2-bar"><i style="width:${pct}%"></i></div></div>
+      <div class="rw">+${d.reward} CR<small>${s.done?'READY':'DAILY'}</small>${btn}</div>
+    </div>`;
+  }).join('');
+  return `
+  <div class="v2-head"><div><span class="v2-kicker">Daily Trials</span><h2>TODAY'S THREE GOALS</h2><p>Three short goals each day. Claim Credits when you finish one. Trials reset at midnight UTC.</p></div><div class="v2-wallet"><span class="cred"><small>Credits</small><b>${V2.credits.toLocaleString()}</b></span></div></div>
+  <div class="v2-trials">${rows}</div>
+  <p class="v2-note">Daily Tri</p>`.replace('<p class="v2-note">Daily Tri</p>',`<p class="v2-note">Daily Trials reset at midnight UTC. Your progress is saved on this device. Coach Drill: complete all six steps in the Academy to finish it.</p>`);
+}
+
+function ladderPane(){
+  const d=divOf(V2.rp);
+  const total=V2.wins+V2.losses+V2.draws;
+  const wr=total?Math.round(V2.wins/total*100):0;
+  const nextTxt=d.next?`${d.into} / ${d.need} RP to ${d.next.n}`:`Top division reached. Keep playing to raise your RP.`;
+  const chips=DIVS.map((x,i)=>`<span class="v2-divchip${i===d.idx?' on':(i<d.idx?' passed':'')}">${x.n} · ${x.min}</span>`).join('');
+  return `
+  <div class="v2-head"><div><span class="v2-kicker">Ranked Ladder</span><h2>CLIMB THE STORM</h2><p>Win matches to earn RP. Goals and winning streaks add Credits and XP. Lose a match and you drop 10 RP, but never below zero.</p></div></div>
+  <div class="v2-ladder">
+    <div class="v2-rank-hero" style="--rk:${d.cur.color}">
+      <div class="v2-rank-ring"><div><b>${d.cur.short}</b><small>${esc(TITLES[V2.title].n)}</small></div></div>
+      <div style="flex:1;min-width:180px">
+        <span class="v2-kicker">Current division</span>
+        <h3>${d.cur.n} · ${V2.rp} RP</h3>
+        <p>${esc(nextTxt)}</p>
+        <div class="v2-bar" style="--p:${Math.round(d.p*100)}%"><i></i></div>
+        <div style="font:800 9px/1.3 system-ui;color:#8fa9c2;letter-spacing:.08em">BEST · ${V2.bestRp} RP${V2.streak>0?' · WIN STREAK · '+V2.streak:''}</div>
+      </div>
+    </div>
+    <div>
+      <div class="v2-stats">
+        <div class="v2-stat"><small>Wins</small><b>${V2.wins}</b></div>
+        <div class="v2-stat"><small>Losses</small><b>${V2.losses}</b></div>
+        <div class="v2-stat"><small>Win rate</small><b>${wr}%</b></div>
+        <div class="v2-stat"><small>Matches</small><b>${total}</b></div>
+      </div>
+      <div class="v2-divrow">${chips}</div>
+    </div>
+  </div>
+  <div class="v2-tipbox"><h4>How RP works</h4><ul>
+    <li>Soccar win: +25 RP. Rumble win: +35 RP. 50v50 win: +40 RP.</li>
+    <li>Win streak bonus: +2 RP for each win in a row, up to +10 RP.</li>
+    <li>Draw: +5 RP. Loss: −10 RP (never below 0).</li>
+    <li>First time you reach a new division, you get a one-time Credit bonus.</li>
+  </ul></div>
+  <div class="v2-quick-row" style="margin-top:12px"><button class="v2-btn" data-v2act="gotoplay">PLAY A RANKED MATCH ▸</button></div>`;
+}
+
+function academyPane(){
+  return `
+  <div class="v2-head"><div><span class="v2-kicker">Academy · Learn to master</span><h2>EASY TO LEARN. FUN TO MASTER.</h2><p>Start with the Coach Drill. It shows you one step at a time. Then use the Coach tips in real matches.</p></div></div>
+  <div class="v2-coach-cta">
+    <div><b>Coach Drill · 6 steps · +150 CR</b><span>Drive, boost, jump, flip, touch the ball and score. No timer. No enemies. Your Coach marks each step when you do it.</span></div>
+    <button class="v2-btn" data-v2act="drill">START COACH DRILL ▸</button>
+  </div>
+  <div class="v2-steps">
+    <div class="v2-step"><span class="num">1</span><div><b>Drive and steer</b><p>Push the <kbd>stick</kbd> where you want to go. With Rookie Assist on, your car drives forward when you push left or right. Pull down to brake or reverse.</p></div></div>
+    <div class="v2-step"><span class="num">2</span><div><b>Boost</b><p>Hold <kbd>BOOST</kbd> to go much faster. Drive over glowing pads to refill it. Big pads give 100 boost. Small pads give 12.</p></div></div>
+    <div class="v2-step"><span class="num">3</span><div><b>Jump and flip</b><p>Tap <kbd>JUMP</kbd> to jump. Tap <kbd>JUMP</kbd> again in the air to flip. A flip hits the ball much harder. On a keyboard, press Space twice.</p></div></div>
+    <div class="v2-step"><span class="num">4</span><div><b>Aerial hit</b><p>Jump, then hold <kbd>BOOST</kbd> and steer into the ball in the air. This is the master move. Practice it in Coach Drill.</p></div></div>
+    <div class="v2-step"><span class="num">5</span><div><b>Aim at the goal</b><p>Drive through the ball to hit it toward the <kbd>ORANGE</kbd> goal. Turn your car before you hit so the ball goes where you aim.</p></div></div>
+    <div class="v2-step"><span class="num">6</span><div><b>Use the view</b><p>Tap <kbd>CAM</kbd> to keep the ball in view. Tap it again to go back to car view. Use the radar at the top left to find the ball fast.</p></div></div>
+  </div>
+  <div class="v2-tipbox"><h4>Master tips</h4><ul>
+    <li>Do not chase the ball into corners. Turn toward the middle first.</li>
+    <li>Flip into the ball for a faster, stronger shot.</li>
+    <li>Save your boost for the shot or for a fast run back.</li>
+    <li>On mobile, use one thumb for the stick and one thumb for JUMP and BOOST.</li>
+    <li>In Rumble, grab a power-up before you attack. Shockwave is great near the goal.</li>
+    <li>Use the radar at the top left. The white dot is the ball. You are the bright arrow.</li>
+  </ul></div>
+  <div class="v2-quick-row" style="margin-top:12px">
+    <button class="v2-btn alt" data-v2act="help">SHOW QUICK HELP</button>
+    <button class="v2-btn alt" data-v2act="gotoplay">BACK TO PLAY</button>
+  </div>`;
+}
+
+function labPane(){
+  const sw=(flag,on)=>`<button class="v2-switch${on?' on':''}" data-v2act="toggle" data-flag="${flag}" role="switch" aria-checked="${on}" aria-label="Toggle ${flag}"></button>`;
+  return `
+  <div class="v2-head"><div><span class="v2-kicker">Lab 2.0</span><h2>MAKE IT YOUR GAME</h2><p>These options are local to this device. They do not change your account or the rules of online matches.</p></div></div>
+  <div class="v2-toggles">
+    <div class="v2-toggle"><div><b>2.0 Visuals</b><small>Cinematic lighting, glow, reflections, particles and UI shine. Turn off for the original look.</small></div>${sw('vfx',!!V2.flags.vfx)}</div>
+    <div class="v2-toggle"><div><b>Rookie Assist</b><small>On touch screens, pushing left or right also drives forward. Pull down to reverse.</small></div>${sw('assist',!!V2.flags.assist)}</div>
+    <div class="v2-toggle"><div><b>Coach Tips</b><small>Show short tips while you play. They teach one move at a time.</small></div>${sw('coach',!!V2.flags.coach)}</div>
+    <div class="v2-toggle"><div><b>Pitch Radar</b><small>Show the small map in the top left. It shows you, the ball, enemies and power-ups.</small></div>${sw('radar',!!V2.flags.radar)}</div>
+    <div class="v2-toggle"><div><b>Camera Shake</b><small>Shake the camera on goals, hits and shockwaves.</small></div>${sw('shake',!!V2.flags.shake)}</div>
+    <div class="v2-toggle"><div><b>Low Gravity (offline)</b><small>Cars and ball float. Works in offline matches and practice only. Online matches keep normal gravity.</small></div>${sw('lowg',!!V2.flags.lowg)}</div>
+    <div class="v2-toggle"><div><b>High Quality</b><small>Use the sharpest render on this device. Turn off for more speed on slow phones.</small></div>${sw('quality',!!V2.flags.quality)}</div>
+  </div>
+  <div class="v2-patch">
+    <h4>What is new in 2.0 · Turf Storm</h4>
+    <ul>
+      <li><b>Rumble Rampage:</b> 3v3 soccer with six power-ups: Turbo Surge, Ball Magnet, Shockwave, Deep Freeze, Mega Ball and Double Goal.</li>
+      <li><b>Ops Deck:</b> one new hub for Play, Garage, Daily Trials, Ranked Ladder, Academy and Lab.</li>
+      <li><b>Ranked Ladder:</b> climb from Bronze to Legend. Earn RP for wins, streaks and division bonuses.</li>
+      <li><b>Daily Trials:</b> three local goals each day with Credit rewards.</li>
+      <li><b>Turf Storm Garage:</b> unlock six boost trail colors and five player titles with Credits.</li>
+      <li><b>Mobile overhaul:</b> one big drive stick, two huge action buttons, Rookie Assist, the Coach tip bar and a six-step Coach Drill.</li>
+      <li><b>New HUD:</b> pitch radar, speed readout, active power-up timers and a new result card.</li>
+      <li><b>2.0 Visuals:</b> richer lighting, glow, reflections, particles and UI shine. Toggle it in Lab 2.0. Turn it off for the original look.</li>
+      <li><b>Arena overhaul:</b> every arena now has its own world: gold gates and searchlights, ice spires and snow, desert mesas and a low sun, a neon skyline and laser gates, or jungle ruins, trees and fireflies.</li>
+      <li><b>Arena Tour:</b> win in all five arenas for bonus Credits and XP. Start it from Play.</li>
+      <li><b>Photo Mode:</b> press H in a match to hide the HUD for clean screenshots. Press H again to bring it back.</li>
+      <li><b>Low Gravity:</b> turn it on here for floaty cars and ball in offline matches.</li>
+    </ul>
+  </div>
+  <div class="v2-subhead"><h4>RESET LOCAL 2.0 SAVE</h4><span>This clears only Ops Deck progress on this device</span></div>
+  <div class="v2-quick-row">
+    <button class="v2-btn alt" data-v2act="reset">RESET 2.0 PROGRESS</button>
+    <button class="v2-btn alt" data-v2act="help">OPEN QUICK HELP</button>
+  </div>
+  <p class="v2-note">Server features are unchanged. Account sign-in, cloud saves, League Pass, item shop, friends and multiplayer parties still use the same Sod League services as before. 2.0 adds no new server features.</p>`;
+}
+
+function bindDeckEvents(){
+  const deck=$id('v2Deck');if(!deck)return;
+  deck.addEventListener('click',e=>{
+    if(e.target===deck){closeDeck();return}
+    const tab=e.target.closest('[data-v2tab]');
+    if(tab){deckTab=tab.dataset.v2tab;renderDeck(false);return}
+    const b=e.target.closest('[data-v2act]');
+    if(!b)return;
+    const act=b.dataset.v2act;
+    if(act==='close')return closeDeck();
+    if(act==='mode'){V2.mode=Number(b.dataset.mode)||1;saveV2();renderDeck(true);return}
+    if(act==='team'){try{$id('tb').click()}catch(e){}renderDeck(true);return}
+    if(act==='skill'){try{$id('sd').click()}catch(e){}renderDeck(true);return}
+    if(act==='length'){try{$id('sl').click()}catch(e){}renderDeck(true);return}
+    if(act==='tour'){
+      let nx=-1;for(let i=0;i<MAP_THEMES.length;i++){if(!V2.tour.includes(i)){nx=i;break}}
+      if(nx<0)nx=mapTheme;
+      try{applyMapTheme(nx);setupLabel();sv()}catch(err){}
+      V2.mode=1;saveV2();
+      v2StartMatch(1,false);return;
+    }
+    if(act==='start'){v2StartMatch(Number(b.dataset.mode)||1,b.dataset.rumble==='1');return}
+    if(act==='free'){v2StartFree();return}
+    if(act==='drill'){v2StartDrill();return}
+    if(act==='gotoplay'){deckTab='play';renderDeck(false);return}
+    if(act==='help'){openQuickHelp();return}
+    if(act==='locker'){closeDeck(true);try{openLocker()}catch(err){}return}
+    if(act==='pass'){closeDeck(true);try{openPass()}catch(err){}return}
+    if(act==='shop'){closeDeck(true);try{openShop()}catch(err){}return}
+    if(act==='claim'){claimTrial(b.dataset.id);return}
+    if(act==='trail'){buyOrEquipTrail(Number(b.dataset.i));return}
+    if(act==='title'){buyOrEquipTitle(Number(b.dataset.i));return}
+    if(act==='toggle'){toggleFlag(b.dataset.flag);return}
+    if(act==='reset'){
+      const now=Date.now();
+      if(now-resetArmed<3200){
+        const tv=V2.trail,t=V2.title;
+        V2=JSON.parse(JSON.stringify(DEF_STATE));V2.trail=tv;V2.title=t;
+        V2.trails=[0,tv].filter((v,i,a)=>a.indexOf(v)===i);V2.titles=[0,t].filter((v,i,a)=>a.indexOf(v)===i);
+        V2.trialDate=todayStr();V2.touchVer=2;V2.flags.ballcamTip=true;
+        saveV2();updateWallet();applyTrails();renderDeck(true);resetArmed=0;
+        try{$id('v2OpsLevel').textContent='Local progress reset'}catch(err){}
+      }else{
+        resetArmed=now;b.textContent='TAP AGAIN TO RESET';b.classList.add('pink');
+      }
+      return;
+    }
+  });
+  const close=$id('v2Close');if(close)close.onclick=()=>closeDeck();
+}
+function claimTrial(id){
+  const d=trialDefs().find(x=>x.id===id);if(!d)return;
+  const s=trialState(d);if(!s.done||s.claimed)return;
+  V2.trialClaimed[id]=true;V2.credits+=d.reward;V2.xp+=45;
+  saveV2();safeSfx('pad');safeVib(20);
+  updateWallet();renderDeck(true);
+  safeFlash('TRIAL COMPLETE · +'+d.reward+' CR',2.2,'#ffd86b');
+}
+function buyOrEquipTrail(i){
+  const t=TRAILS[i];if(!t)return;
+  if(V2.trails.includes(i)){V2.trail=i;
+    saveV2();applyTrails();renderDeck(true);safeSfx('pad');return;
+  }
+  if(V2.credits<t.price){safeFlash('NOT ENOUGH CREDITS',1.6,'#ff7a7a');return}
+  V2.credits-=t.price;V2.trails.push(i);V2.trail=i;
+  saveV2();applyTrails();updateWallet();renderDeck(true);safeSfx('pad');safeFlash(t.n.toUpperCase()+' EQUIPPED',1.8,'#7dffdf');
+}
+function buyOrEquipTitle(i){
+  const t=TITLES[i];if(!t)return;
+  if(V2.titles.includes(i)){V2.title=i;saveV2();renderDeck(true);safeSfx('pad');return}
+  if(V2.credits<t.price){safeFlash('NOT ENOUGH CREDITS',1.6,'#ff7a7a');return}
+  V2.credits-=t.price;V2.titles.push(i);V2.title=i;
+  saveV2();updateWallet();renderDeck(true);safeSfx('pad');safeFlash('TITLE UNLOCKED · '+t.n,1.9,'#ffd86b');
+}
+function toggleFlag(flag){
+  if(!flag)return;
+  if(flag==='vfx'){V2.flags.vfx=!V2.flags.vfx;saveV2();try{applyVfx()}catch(e){}renderDeck(true);return}
+  if(flag==='quality'){
+    V2.flags.quality=V2.flags.quality?0:1;
+    try{R.setPixelRatio(Math.min(window.devicePixelRatio||1,V2.flags.quality?2:1))}catch(e){}
+  }else{V2.flags[flag]=!V2.flags[flag]}
+  saveV2();renderDeck(true);
+}
+
+/* ---------------------------------------------------------------- quick help */
+function openQuickHelp(){
+  if(helpOpen)return;
+  helpOpen=true;
+  const el=$id('v2QuickHelp');if(!el)return;
+  el.classList.add('open');
+  helpPaused=false;
+  try{
+    if(typeof net!=='undefined'&&net===0&&(st==='play'||st==='goal'||st==='kickoff')&&!pz){pause(true);helpPaused=true}
+  }catch(e){}
+}
+function closeQuickHelp(){
+  if(!helpOpen)return;
+  helpOpen=false;
+  const el=$id('v2QuickHelp');if(el)el.classList.remove('open');
+  if(helpPaused){helpPaused=false;try{pause(0)}catch(e){}}
+}
+
+/* ---------------------------------------------------------------- start actions */
+function v2StartMatch(mode,rumble){
+  closeDeck(true);closeQuickHelp();
+  try{
+    if(typeof net!=='undefined'&&net==1){try{leave()}catch(e){}}
+    leaveDrill(true);
+    net=0;PRACTICE=false;
+    MODE=[1,2,3,4,50].includes(mode)?mode:1;
+    DM=MODE===50;
+    pendingRumble=!!rumble&&MODE!==50;
+    academyOn=false;pendingAcademy=false;
+    applyArenaSize(MODE);setMenuCar();
+    try{sv()}catch(e){}
+    start();
+  }catch(e){console.warn('2.0 start match:',e)}
+}
+function v2StartFree(){
+  closeDeck(true);closeQuickHelp();
+  try{
+    if(typeof net!=='undefined'&&net==1){try{leave()}catch(e){}}
+    pendingRumble=false;academyOn=false;pendingAcademy=false;
+    startPractice();
+  }catch(e){console.warn('2.0 free play:',e)}
+}
+function v2StartDrill(){
+  closeDeck(true);closeQuickHelp();
+  try{
+    if(typeof net!=='undefined'&&net==1){try{leave()}catch(e){}}
+    net=0;PRACTICE=false;
+    pendingRumble=false;pendingAcademy=true;academyOn=false;
+    practiceMap=1;
+    startPractice();
+  }catch(e){console.warn('2.0 coach drill:',e)}
+}
+
+/* ---------------------------------------------------------------- result strip */
+function showResult(info){
+  const el=$id('v2Result');if(!el)return;
+  el.innerHTML=`
+    <div class="rr-top"><b>${esc(info.head)}</b><span>${esc(info.promo||'2.0 UPDATE · TURF STORM')}</span></div>
+    <div class="rr-grid">
+      <div><small>Credits</small><b>+${info.credits} CR</b></div>
+      <div><small>Ranked</small><b>${esc(info.rpText)}</b></div>
+      <div><small>Division</small><b style="color:${info.divColor}">${esc(info.div)}</b></div>
+    </div>
+    <div class="rr-actions"><button class="v2-btn sm" id="v2ResultDeck">OPEN OPS DECK</button><span style="font:700 9px/1.6 system-ui;color:#86a6bd">Trials, Garage and Ladder are in the Ops Deck.</span></div>`;
+  el.classList.add('on');
+  const b=$id('v2ResultDeck');if(b)b.onclick=()=>openDeck('trials');
+}
+function hideResult(){const el=$id('v2Result');if(el)el.classList.remove('on')}
+function tickArenaTour(idx){
+  idx=clampN(idx|0,0,MAP_THEMES.length-1);
+  if(V2.tour.includes(idx))return {credits:0,xp:0,all:false,already:true};
+  V2.tour.push(idx);saveV2();
+  const all=V2.tour.length>=MAP_THEMES.length;
+  return {credits:all?520:120,xp:all?240:60,all,already:false};
+}
+function awardMatch(){
+  const team=cars[me]?cars[me].team:TEAM;
+  const my=sc[team]|0,other=sc[1-team]|0;
+  const outcome=my>other?'win':my<other?'loss':'draw';
+  const win=outcome==='win',draw=outcome==='draw';
+  const prevStreak=V2.streak;
+  let tourBonus=0,tourXp=0,tourAll=false;
+  if(win){const tr=tickArenaTour(mapTheme);tourBonus=tr.credits||0;tourXp=tr.xp||0;tourAll=!!tr.all}
+  if(win){V2.wins++;V2.streak=prevStreak+1}else if(draw){V2.draws++;V2.streak=0}else{V2.losses++;V2.streak=0}
+  V2.matches++;
+  let baseRp=DM?40:(rumbleOn?35:25);
+  let rpGain=win?(baseRp+Math.min(prevStreak,5)*2):(draw?5:-10);
+  let credits=win?(DM?90:(rumbleOn?100:70)):(draw?45:(DM?35:(rumbleOn?40:30)));
+  let xp=win?140:(draw?90:65);
+  if(rumbleOn&&win)xp+=40;
+  const oldIdx=divOf(V2.rp).idx;
+  V2.rp=Math.max(0,V2.rp+rpGain);
+  const newIdx=divOf(V2.rp).idx;
+  let promo='';let bonus=0;
+  if(newIdx>oldIdx){
+    for(let i=oldIdx+1;i<=newIdx;i++){
+      if(!V2.divClaimed.includes(i)){V2.divClaimed.push(i);bonus+=i*150;promo='DIVISION UP · '+DIVS[i].n+(bonus?' (+'+bonus+' CR)':'')}
+    }
+  }else if(newIdx<oldIdx){promo='DIVISION DROP · '+DIVS[newIdx].n}
+  credits+=bonus+tourBonus;
+  if(tourBonus){const tp=(tourAll?'ARENA TOUR COMPLETE':'ARENA TOUR · '+MAP_THEMES[mapTheme].name.toUpperCase())+' (+'+tourBonus+' CR)';promo=promo?promo+' · '+tp:tp}
+  V2.credits+=credits;V2.xp+=xp+tourXp;
+  V2.bestRp=Math.max(V2.bestRp,V2.rp);
+  saveV2();updateWallet();
+  tickTrial('matches',1);if(win)tickTrial('wins',1);
+  const d=divOf(V2.rp);
+  showResult({
+    head:(win?'VICTORY':draw?'DRAW':'DEFEAT')+' · '+my+' – '+other+(rumbleOn?' · RUMBLE':DM?' · 50V50':''),
+    promo,credits,rpText:(rpGain>=0?'+':'')+rpGain+' RP',div:d.cur.n,divColor:d.cur.color
+  });
+}
+
+/* ---------------------------------------------------------------- gameplay layer */
+let rumbleOn=false,pendingRumble=false,academyOn=false,pendingAcademy=false;
+let fx={over:0,magnet:0,freeze:0,mega:0,double:0};
+let pickups=[],pickupT=2.2,fxHtml='',pickGeo=null,pickRingGeo=null;
+let coachStart=0,coachKey='',coachUntil=0,coachTip=0;
+let drill={prog:{},done:false,driveT:0,boostT:0,award:0};
+let deckReady=false;
+
+function initPickupGeo(){
+  try{
+    if(!pickGeo)pickGeo=new THREE.IcosahedronGeometry(1,0);
+    if(!pickRingGeo)pickRingGeo=new THREE.TorusGeometry(1,.09,8,24);
+  }catch(e){pickGeo=null;pickRingGeo=null}
+}
+function clearPickups(){
+  pickups.forEach(p=>{try{S.remove(p.g)}catch(e){}});
+  pickups=[];
+  try{if(B&&B.m&&B.m.scale&&B.m.scale.x!==1)B.m.scale.setScalar(1)}catch(e){}
+  fxHtml='';const el=$id('v2Fx');if(el){el.innerHTML='';el.classList.remove('on')}
+}
+function removePickup(p){
+  const i=pickups.indexOf(p);if(i>=0)pickups.splice(i,1);
+  try{S.remove(p.g)}catch(e){}
+}
+function spawnPickup(){
+  if(!rumbleOn||!pickGeo||!pickRingGeo||pickups.length>=3)return;
+  const kinds=POWER_KEYS.filter(k=>k!=='double'||fx.double<=0);
+  const free=kinds.filter(k=>!pickups.some(p=>p.kind===k));
+  const kind=(free.length?free:kinds)[Math.floor(Math.random()*Math.max(1,(free.length?free:kinds).length))];
+  const def=V2_POWERS[kind];
+  const x=(Math.random()-.5)*Math.max(18,PW-30);
+  const z=(Math.random()-.5)*Math.max(30,PL-46);
+  const g=new THREE.Group();
+  const core=new THREE.Mesh(pickGeo,new THREE.MeshPhongMaterial({color:def.col,emissive:def.col,emissiveIntensity:.55,shininess:90,transparent:true,opacity:.96}));
+  core.scale.setScalar(1.25);
+  const ring=new THREE.Mesh(pickRingGeo,new THREE.MeshBasicMaterial({color:def.col,transparent:true,opacity:.65}));
+  ring.rotation.x=Math.PI/2;ring.scale.setScalar(2.35);
+  if(V2.flags.vfx&&vfxReady&&envCube){core.material.envMap=envCube;core.material.reflectivity=.45;core.material.combine=THREE.MixOperation;}
+  if(V2.flags.vfx&&vfxReady&&glowTex){const halo=vfxSprite(def.col,.55,1);halo.scale.set(7,7,1);halo.userData.vfxHalo=true;g.add(halo);}
+  g.add(core,ring);g.position.set(x,2.9,z);S.add(g);
+  pickups.push({g,core,ring,kind,x,z,ph:Math.random()*6});
+}
+function flashPower(def){
+  safeFlash(def.label+' · '+def.tip.toUpperCase(),2.2,'#'+def.col.toString(16).padStart(6,'0'));
+}
+function shockwave(p){
+  const atk=p.team?-1:1;
+  cars.forEach(c=>{
+    if(c===p||c.dead>0||c.team===p.team)return;
+    const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz)||1;
+    if(d<34){const f=(1-d/34)*46+10;c.vx+=dx/d*f;c.vz+=dz/d*f;c.vy+=8}
+  });
+  B.vx+=(Math.random()-.5)*10;B.vz+=atk*34;B.vy+=8;
+  try{boom(p.x,2,p.z,0xff5fd8,60,30);shake=Math.max(shake,1);sfx('boomx')}catch(e){}
+}
+function collectPickup(pk){
+  const def=V2_POWERS[pk.kind];
+  if(pk.kind==='over')fx.over=8;
+  else if(pk.kind==='magnet')fx.magnet=8;
+  else if(pk.kind==='freeze')fx.freeze=5;
+  else if(pk.kind==='mega')fx.mega=8;
+  else if(pk.kind==='double')fx.double=10;
+  else if(pk.kind==='shock')shockwave(cars[me]);
+  flashPower(def);
+  try{boom(pk.g.position.x,2.8,pk.g.position.z,def.col,26,18)}catch(e){}
+  safeSfx('pad');safeVib(18);
+  removePickup(pk);
+  pickupT=Math.max(pickupT,2.4);
+  V2.powerups++;reward(5,6);tickTrial('powerups',1);
+}
+function rumbleStep(dt){
+  if(!rumbleOn){
+    if(pickups.length)clearPickups();
+    const el0=$id('v2Fx');
+    if(LOWG){const h0='<span class="fx cool"><i>◌</i>LOW GRAVITY</span>';if(el0&&fxHtml!==h0){fxHtml=h0;el0.innerHTML=h0;el0.classList.add('on')}}
+    else if(el0&&el0.classList.contains('on')){el0.classList.remove('on');el0.innerHTML='';fxHtml=''}
+    return;
+  }
+  const el=$id('v2Fx');
+  const now=performance.now();
+  pickups.forEach(p=>{
+    p.g.position.y=2.95+Math.sin(now*.003+p.ph)*.42;
+    p.core.rotation.y+=dt*2.1;p.core.rotation.x+=dt*1.15;p.ring.rotation.z+=dt*1.1;
+    const s=1+Math.sin(now*.005+p.ph)*.12;
+    if(p.core.scale.x!==s*1.25)p.core.scale.setScalar(1.25*s);
+  });
+  if(st==='play'){
+    for(const k in fx){if(fx[k]>0)fx[k]=Math.max(0,fx[k]-dt)}
+  }
+  const p=cars[me];
+  if(st==='play'&&p&&p.dead<=0){
+    if(fx.over>0)p.bo=100;
+    if(fx.magnet>0){
+      const dx=p.x-B.x,dz=p.z-B.z,d=Math.hypot(dx,dz)||1;
+      if(d<38&&d>1){const pull=52*(1-d/48);B.vx+=dx/d*pull*dt;B.vz+=dz/d*pull*dt}
+    }
+    if(fx.freeze>0){
+      cars.forEach(c=>{if(c!==p&&c.dead<=0&&c.team!==p.team){c.vx*=.28;c.vz*=.28}});
+    }
+    if(fx.mega>0){
+      try{if(B.m.scale.x!==1.5)B.m.scale.setScalar(1.5)}catch(e){}
+      const dx=B.x-p.x,dz=B.z-p.z;
+      if(Math.hypot(dx,dz)<6.6&&Math.abs(B.y-p.y)<6){const atk=p.team?-1:1;B.vz+=atk*52*dt;B.vy+=9*dt}
+    }else{
+      try{if(B.m.scale.x!==1)B.m.scale.setScalar(1)}catch(e){}
+    }
+    pickupT-=dt;
+    if(pickupT<=0&&pickups.length<3){spawnPickup();pickupT=4.0+Math.random()*2.2}
+    for(let i=pickups.length-1;i>=0;i--){
+      const pk=pickups[i];
+      if(Math.hypot(p.x-pk.x,p.z-pk.z)<4.6&&p.y<5){collectPickup(pk);break}
+    }
+  }else{
+    try{if(B.m.scale.x!==1)B.m.scale.setScalar(1)}catch(e){}
+  }
+  // small HUD chips
+  let html='<span class="fx rumble"><i>✦</i>RUMBLE</span>';
+  if(fx.over>0)html+='<span class="fx gold"><i>⚡</i>TURBO '+Math.ceil(fx.over)+'s</span>';
+  if(fx.magnet>0)html+='<span class="fx cool"><i>🧲</i>MAGNET '+Math.ceil(fx.magnet)+'s</span>';
+  if(fx.freeze>0)html+='<span class="fx cool"><i>❄</i>FREEZE '+Math.ceil(fx.freeze)+'s</span>';
+  if(fx.mega>0)html+='<span class="fx cool"><i>◉</i>MEGA '+Math.ceil(fx.mega)+'s</span>';
+  if(fx.double>0)html+='<span class="fx gold"><i>×2</i>DOUBLE '+Math.ceil(fx.double)+'s</span>';
+  if(html!==fxHtml&&el){fxHtml=html;el.innerHTML=html;el.classList.add('on')}
+}
+function updateFxIdle(){
+  const el=$id('v2Fx');if(!el)return;
+  if(st==='menu'||st==='end'||(!rumbleOn&&!LOWG&&!Object.keys(fx).some(k=>fx[k]>0))){
+    if(el.classList.contains('on')){el.classList.remove('on');el.innerHTML='';fxHtml=''}
+  }
+}
+
+/* ---------------- Coach ---------------- */
+function setCoach(c,dur){
+  const el=$id('v2Coach');if(!el)return;
+  $id('v2CoachIco').textContent=c.ico;
+  $id('v2CoachK').textContent=c.label;
+  $id('v2CoachT').innerHTML=c.text;
+  el.classList.add('on');
+  coachKey=c.k;coachUntil=performance.now()+dur*1000;
+}
+function coachStep(){
+  const el=$id('v2Coach');if(!el)return;
+  const active=touchUI()&&V2.flags.coach&&['kickoff','play','goal'].includes(st)&&!academyOn&&!pz&&!npzOpen&&!deckOpen&&!helpOpen;
+  if(!active){if(el.classList.contains('on'))el.classList.remove('on');coachKey='';return}
+  const p=cars[me];if(!p||p.dead>0){el.classList.remove('on');return}
+  const now=performance.now();
+  if(el.classList.contains('on')&&now<coachUntil)return;
+  const sp=Math.hypot(p.vx,p.vz),dB=Math.hypot(p.x-B.x,p.z-B.z);
+  let c=null;
+  if(st==='kickoff'){
+    c={k:'kick',ico:'▸',label:'STEP 1 · DRIVE',text:'Push the <b>stick</b> where you want to go. Hold <b>BOOST</b> to go faster.'};
+  }else if(st==='play'){
+    if(p.y>0.6&&p.j===1&&dB<24)c={k:'flip',ico:'↻',label:'MASTER MOVE · FLIP',text:'Tap <b>JUMP</b> again in the air to <b>FLIP</b>. A flip hits the ball harder.'};
+    else if(p.bo<22)c={k:'boost',ico:'⛽',label:'STEP 2 · BOOST',text:'Drive over a glowing pad to refill <b>BOOST</b>.'};
+    else if(!p._v2Touched&&dB<10)c={k:'touch',ico:'●',label:'STEP 3 · SHOOT',text:'Drive through the ball. Aim for the <b>ORANGE goal</b>.'};
+    else if(!V2.flags.ballcamTip&&!ballCam&&now>coachStart+9000){V2.flags.ballcamTip=true;saveV2();c={k:'cam',ico:'◎',label:'EASY VIEW',text:'Tap <b>CAM</b> to keep the ball in view. Tap it again to go back.'}}
+    else if(sp<2.2)c={k:'drive',ico:'▸',label:'STEP 1 · DRIVE',text:'Push the <b>stick</b> where you want to go. Your car drives forward.'};
+    else if(dB<12)c={k:'aim',ico:'⚽',label:'STEP 3 · SHOOT',text:'Hit the ball toward the <b>ORANGE goal</b>.'};
+    else{
+      const tips=[
+        {ico:'✦',label:'MASTER TIP',text:'Jump, then hold <b>BOOST</b> in the air for a flying hit.'},
+        {ico:'✦',label:'MASTER TIP',text:'Big pads give 100 boost. Small pads give 12.'},
+        {ico:'✦',label:'MASTER TIP',text:'Use the radar at the top left to find the ball.'},
+        {ico:'✦',label:'MASTER TIP',text:'Flip into the ball for a faster power shot.'}
+      ];
+      const t=tips[coachTip++%tips.length];c={k:'tip'+coachTip,ico:t.ico,label:t.label,text:t.text};
+    }
+  }
+  if(c)setCoach(c,c.k==='kick'?3.2:4.4);
+}
+
+/* ---------------- Academy drill ---------------- */
+function renderDrill(){
+  const el=$id('v2Drill');if(!el)return;
+  const all=DRILL_STEPS.every(s=>drill.prog[s.id]);
+  const first=DRILL_STEPS.find(s=>!drill.prog[s.id]);
+  const list=DRILL_STEPS.map((s,i)=>{
+    const done=!!drill.prog[s.id],next=!done&&first&&first.id===s.id;
+    return `<li class="${done?'done':''}${next?' next':''}"><i>✓</i><span>${esc(s.label)}</span><small>${done?'DONE':esc(s.hint)}</small></li>`;
+  }).join('');
+  el.innerHTML=`
+    <div class="v2-drill-head"><b>ACADEMY COACH DRILL</b><span>${all?'COMPLETE':'STEP BY STEP'}</span><button type="button" id="drillClose" aria-label="Close Coach Drill">✕</button></div>
+    <ol class="v2-drill-list">${list}</ol>
+    <div class="v2-drill-done">
+      <p><b>DRILL COMPLETE!</b> You earned <b>+${drill.award||0} CR</b>. You know the core moves. Now use them in a real 1v1 match.</p>
+      <div class="v2-drill-actions"><button type="button" class="v2-btn" id="drillPlay">PLAY 1V1 ▸</button><button type="button" class="v2-btn alt" id="drillDeck">OPS DECK</button></div>
+    </div>`;
+  el.classList.toggle('complete',all);
+  el.classList.add('on');
+}
+function startDrill(){
+  drill={prog:{},done:false,driveT:0,boostT:0,award:0};
+  D.body.classList.add('v2-drilling');
+  renderDrill();
+  safeFlash('COACH DRILL · FOLLOW THE CHECKLIST',2.4,'#7dffdf');
+}
+function hideDrillDom(){
+  const el=$id('v2Drill');if(el){el.classList.remove('on','complete');el.innerHTML=''}
+  D.body.classList.remove('v2-drilling');
+}
+function markDrill(id){
+  if(!academyOn||drill.done||drill.prog[id])return;
+  drill.prog[id]=true;
+  safeSfx('pad');safeVib(16);
+  if(DRILL_STEPS.every(s=>drill.prog[s.id]))completeDrill();else renderDrill();
+}
+function completeDrill(){
+  if(drill.done)return;
+  drill.done=true;academyOn=false;
+  const first=V2.lastDrill!==todayStr();
+  drill.award=first?150:40;
+  V2.lastDrill=todayStr();V2.academies++;V2.credits+=drill.award;V2.xp+=first?160:50;
+  saveV2();updateWallet();
+  tickTrial('drills',1);
+  safeSfx('goal');safeVib(24);
+  renderDrill();
+  safeFlash('DRILL COMPLETE! +'+drill.award+' CR',2.8,'#7dffdf');
+}
+function drillStep(dt){
+  if(!academyOn||drill.done)return;
+  if(st!=='play')return;
+  const p=cars[me];if(!p||p.dead>0)return;
+  const sp=Math.hypot(p.vx,p.vz);
+  if(!drill.prog.drive){if(sp>8){drill.driveT+=dt;if(drill.driveT>=.6)markDrill('drive')}}
+  if(!drill.prog.boost){if(p.bs){drill.boostT+=dt;if(drill.boostT>=.6)markDrill('boost')}}
+  if(!drill.prog.jump&&p.j>=1&&p.y>0.25)markDrill('jump');
+  if(!drill.prog.flip&&(p.flipT>0||p.j===2))markDrill('flip');
+  const dB=Math.hypot(p.x-B.x,p.z-B.z);
+  if(dB<8)p._v2Touched=true;
+  if(!drill.prog.touch&&dB<6.4)markDrill('touch');
+}
+function leaveDrill(silentReturn){
+  const wasActive=academyOn||drill.done;
+  academyOn=false;pendingAcademy=false;drill.done=false;
+  hideDrillDom();
+  if(wasActive||st==='play'||st==='kickoff'||st==='goal'){
+    try{pause(0)}catch(e){}
+    try{menu()}catch(e){}
+  }
+}
+
+/* ---------------- wrappers on existing game flow ---------------- */
+function installHooks(){
+  let boot=false;
+  try{boot=(typeof st!=='undefined'&&st==='menu')}catch(e){}
+  if(!boot)return;
+  // Photo Mode: H hides the HUD and overlays so the arena can be seen cleanly.
+  window.addEventListener('keydown',e=>{
+    if(e.code!=='KeyH'||e.repeat||deckOpen||helpOpen)return;
+    try{if(loginOpen()||document.getElementById('lob').classList.contains('on')||st==='menu')return}catch(err){}
+    e.preventDefault();e.stopImmediatePropagation();
+    setPhotoMode(!photoMode);
+  },true);
+  // beginMatch: decide Rumble + reset local match state
+  const baseBegin=beginMatch;
+  beginMatch=function(){
+    try{
+      const nextRumble=!!pendingRumble&&!PRACTICE&&MODE!==50;
+      rumbleOn=nextRumble;
+      clearPickups();pickupT=2.2;
+      fx={over:0,magnet:0,freeze:0,mega:0,double:0};
+      fxHtml='';
+      if(!academyOn)drill={prog:{},done:false,driveT:0,boostT:0,award:0};
+      endMatch._v2paid=false;
+      coachStart=performance.now();coachKey='';coachUntil=0;coachTip=0;
+      closeDeck(true);hideResult();
+    }catch(e){}
+    const r=baseBegin();
+    try{LOWG=!!V2.flags.lowg&&net===0}catch(e){LOWG=false}
+    try{if(cars[me])applyTrailToCar(cars[me])}catch(e){}
+    try{applyVfxMaterials()}catch(e){}
+    return r;
+  };
+  // start: normal matches clear Academy and Coach
+  const baseStart=start;
+  start=function(){
+    academyOn=false;pendingAcademy=false;
+    try{if(!pendingAcademy)hideDrillDom()}catch(e){}
+    try{if(cars[me])cars[me]._v2Touched=false}catch(e){}
+    const r=baseStart();
+    try{if(cars[me])applyTrailToCar(cars[me])}catch(e){}
+    return r;
+  };
+  // startPractice: Coach Drill when pendingAcademy
+  const basePractice=startPractice;
+  startPractice=function(){
+    const wantDrill=!!pendingAcademy;
+    pendingAcademy=false;pendingRumble=false;
+    academyOn=wantDrill;
+    closeDeck(true);hideResult();
+    const r=basePractice();
+    try{if(cars[me]){applyTrailToCar(cars[me]);cars[me]._v2Touched=false}}catch(e){}
+    if(wantDrill)startDrill();else hideDrillDom();
+    return r;
+  };
+  // menu: clear local match visuals but keep saved 2.0 state
+  const baseMenu=menu;
+  menu=function(){
+    pendingRumble=false;rumbleOn=false;academyOn=false;pendingAcademy=false;LOWG=false;
+    if(photoMode)setPhotoMode(false,true);
+    clearPickups();hideResult();hideDrillDom();
+    const r=baseMenu();
+    try{if(cars[0])applyTrailToCar(cars[0])}catch(e){}
+    updateFxIdle();
+    return r;
+  };
+  // setMenuCar: trail color when the menu car changes
+  const baseSetMenuCar=setMenuCar;
+  setMenuCar=function(){
+    const r=baseSetMenuCar();
+    try{if(cars[0])applyTrailToCar(cars[0])}catch(e){}
+    return r;
+  };
+  // goal: local rewards, trials, double goal, academy goal step
+  const baseGoal=goal;
+  goal=function(w){
+    const pc=cars[me];
+    const mine=!!pc&&pc.team===w&&!PRACTICE;
+    const r=baseGoal(w);
+    if(mine){
+      V2.goals++;reward(15,20);tickTrial('goals',1);
+      if(rumbleOn&&fx.double>0){sc[w]++;fx.double=0;setTimeout(()=>{try{flash('DOUBLE GOAL!',1.6,'#ffd86b')}catch(e){}},650)}
+    }
+    if(academyOn&&pc&&pc.team===w&&PRACTICE)markDrill('goal');
+    return r;
+  };
+  // endMatch: ranked ladder + credits + result card
+  const baseEnd=endMatch;
+  endMatch=function(early){
+    const wasPractice=PRACTICE,wasEarly=!!early;
+    const r=baseEnd(early);
+    if(!wasPractice&&!wasEarly&&!endMatch._v2paid&&st==='end'){
+      endMatch._v2paid=true;
+      try{awardMatch()}catch(e){console.warn('2.0 result:',e)}
+    }
+    return r;
+  };
+  // demolish: local reward and trial
+  const baseDemolish=demolish;
+  demolish=function(v,by){
+    const r=baseDemolish(v,by);
+    try{
+      if(by&&cars[me]&&by===cars[me]&&!PRACTICE){V2.demos++;reward(8,10);tickTrial('demos',1)}
+    }catch(e){}
+    return r;
+  };
+  // tick: Rookie Assist, power-ups, Coach and Coach Drill
+  const baseTick=tick;
+  tick=function(dt){
+    let assist=false;
+    try{
+      if(V2.flags.assist&&touchUI()&&st==='play'&&stickAxis.on&&stickAxis.y>-0.35&&!K.KeyW){K.KeyW=1;assist=true}
+    }catch(e){}
+    baseTick(dt);
+    if(assist){try{K.KeyW=0}catch(e){}}
+    try{if(!V2.flags.shake&&shake>0)shake=0}catch(e){}
+    if(st==='menu'||st==='end'||pz)return;
+    try{rumbleStep(dt)}catch(e){}
+    try{coachStep()}catch(e){}
+    try{drillStep(dt)}catch(e){}
+  };
+}
+
+
+/* ---------------------------------------------------------------- 2.0 Visuals (toggleable) */
+let vfxReady=false,vfxGroup=null,vfxLights=null,glowTex=null,sheenTex=null,envCube=null;
+let vfxMats=[],vfxMatSet=new WeakSet();
+let vfxPadPools=[],vfxGoalSprites=[],vfxGoalLights=[],vfxStadium=[],vfxStars=null,vfxDust=null,vfxDustVel=null;
+let vfxBallGlow=null,vfxTrail=[],vfxTrailHist=[],vfxPlayerGlow=null,vfxPlayerAura=null,vfxBoostGlow=null,vfxRimLight=null,vfxCenterLight=null,vfxSheen=null;
+const VFX_ORIG={hemi:null,dl:null,bl:null,fill:null};
+function vfxMakeGlowTex(){
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  const g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.72)');g.addColorStop(.52,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;
+}
+function vfxMakeSheenTex(){
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  let g=x.createRadialGradient(256,256,20,256,256,310);
+  g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(.42,'rgba(160,240,255,.09)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,512,512);
+  for(let i=0;i<8;i++){
+    const y=20+i*68;const grd=x.createLinearGradient(0,y,512,y+120);
+    grd.addColorStop(0,'rgba(255,255,255,0)');grd.addColorStop(.45,'rgba(210,250,255,.1)');grd.addColorStop(.55,'rgba(255,255,255,.16)');grd.addColorStop(1,'rgba(255,255,255,0)');
+    x.save();x.translate(-40,y);x.rotate(-.2);x.fillStyle=grd;x.fillRect(0,0,700,24);x.restore();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t;
+}
+function vfxMakeEnvCube(){
+  const faces=[];
+  for(let i=0;i<6;i++){
+    const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,64);
+    g.addColorStop(0,'#e8fbff');g.addColorStop(.38,'#6fb6d8');g.addColorStop(.56,'#1f4664');g.addColorStop(1,'#07121f');
+    x.fillStyle=g;x.fillRect(0,0,64,64);
+    const rg=x.createRadialGradient(32,16,0,32,16,26);
+    rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(.35,'rgba(180,245,255,.45)');rg.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=rg;x.fillRect(0,0,64,64);faces.push(c);
+  }
+  const t=new THREE.CubeTexture(faces);t.needsUpdate=true;try{t.encoding=THREE.sRGBEncoding}catch(e){}return t;
+}
+function vfxSprite(color,opacity,scale){
+  const m=new THREE.SpriteMaterial({map:glowTex,color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true});
+  const sp=new THREE.Sprite(m);sp.scale.set(scale,scale,1);return sp;
+}
+function vfxInit(){
+  if(vfxReady)return;
+  try{
+    glowTex=vfxMakeGlowTex();sheenTex=vfxMakeSheenTex();envCube=vfxMakeEnvCube();
+    vfxGroup=new THREE.Group();vfxGroup.name='v2-vfx';S.add(vfxGroup);
+    vfxLights=new THREE.Group();vfxLights.name='v2-vfx-lights';S.add(vfxLights);
+    VFX_ORIG.hemi=hemi.intensity;VFX_ORIG.dl=dl.intensity;VFX_ORIG.bl=bl.intensity;VFX_ORIG.fill=fill.intensity;
+    const sheenMat=new THREE.MeshBasicMaterial({map:sheenTex,color:0x9fe8ff,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    vfxSheen=new THREE.Mesh(new THREE.PlaneGeometry(1,1),sheenMat);vfxSheen.rotation.x=-Math.PI/2;vfxSheen.position.y=.045;vfxSheen.renderOrder=1;vfxGroup.add(vfxSheen);
+    const gb=vfxSprite(0x4fa8ff,.34,1),go=vfxSprite(0xff8a1f,.34,1);vfxGroup.add(gb,go);vfxGoalSprites=[gb,go];
+    const lb=new THREE.PointLight(0x4fa8ff,.75,85,2),lo=new THREE.PointLight(0xff8a1f,.75,85,2);vfxLights.add(lb,lo);vfxGoalLights=[lb,lo];
+    vfxCenterLight=new THREE.PointLight(0xdff6ff,.3,190,2);vfxCenterLight.position.set(0,42,0);vfxLights.add(vfxCenterLight);
+    vfxRimLight=new THREE.PointLight(0x7dffdf,.5,30,2);vfxLights.add(vfxRimLight);
+    for(let i=0;i<6;i++){const sp=vfxSprite(0xffffff,.22,1);vfxGroup.add(sp);vfxStadium.push(sp);}
+    pads.forEach(p=>{
+      const mat=new THREE.MeshBasicMaterial({map:glowTex,color:p.col,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);m.rotation.x=-Math.PI/2;m.position.y=.36;m.renderOrder=2;vfxGroup.add(m);
+      vfxPadPools.push({m,mat,pad:p});
+    });
+    vfxStars=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:1.15,map:glowTex,color:0xd8f6ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+    vfxStars.frustumCulled=false;vfxGroup.add(vfxStars);
+    vfxDust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:.7,map:glowTex,color:0x9ff5e5,transparent:true,opacity:.26,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+    vfxDust.frustumCulled=false;vfxGroup.add(vfxDust);
+    vfxBallGlow=vfxSprite(0xd9fff0,.32,1);vfxGroup.add(vfxBallGlow);
+    for(let i=0;i<8;i++){const sp=vfxSprite(0x9dffdf,.2,1);sp.visible=false;vfxGroup.add(sp);vfxTrail.push(sp);}
+    const pmat=new THREE.MeshBasicMaterial({map:glowTex,color:0xffb347,transparent:true,opacity:.26,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    vfxPlayerGlow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),pmat);vfxPlayerGlow.rotation.x=-Math.PI/2;vfxPlayerGlow.position.y=.08;vfxPlayerGlow.renderOrder=2;vfxGroup.add(vfxPlayerGlow);
+    vfxPlayerAura=vfxSprite(0xffb347,.1,1);vfxGroup.add(vfxPlayerAura);
+    vfxBoostGlow=vfxSprite(0xffb347,.55,1);vfxGroup.add(vfxBoostGlow);
+    const baseArena=applyArenaSize;applyArenaSize=function(mode){const r=baseArena(mode);try{layoutVfx()}catch(e){};return r;};
+    const baseTheme=applyMapTheme;applyMapTheme=function(i,silent){const r=baseTheme(i,silent);try{recolorVfx()}catch(e){};return r;};
+    vfxReady=true;
+  }catch(e){console.warn('2.0 Visuals init:',e);vfxReady=false}
+}
+function seedVfxParticles(){
+  if(!vfxStars||!vfxDust)return;
+  const n=220,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*PW*1.7;pos[i*3+1]=18+Math.random()*60;pos[i*3+2]=(Math.random()-.5)*PL*1.7;}
+  vfxStars.geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));vfxStars.geometry.attributes.position.needsUpdate=true;
+  const m=140,dpos=new Float32Array(m*3);vfxDustVel=new Float32Array(m*3);
+  for(let i=0;i<m;i++){dpos[i*3]=(Math.random()-.5)*PW*.9;dpos[i*3+1]=1+Math.random()*18;dpos[i*3+2]=(Math.random()-.5)*PL*.9;vfxDustVel[i*3]=(Math.random()-.5)*.8;vfxDustVel[i*3+1]=.4+Math.random()*1.1;vfxDustVel[i*3+2]=(Math.random()-.5)*.8;}
+  vfxDust.geometry.setAttribute('position',new THREE.BufferAttribute(dpos,3));vfxDust.geometry.attributes.position.needsUpdate=true;
+}
+function layoutVfx(){
+  if(!vfxReady||!V2.flags.vfx)return;
+  const halfW=PW/2,halfL=PL/2,gs=Math.max(26,PGW*1.15);
+  if(vfxGoalSprites[0]){vfxGoalSprites[0].position.set(0,GH*.55,-halfL-1);vfxGoalSprites[0].scale.set(gs,GH*1.7,1);}
+  if(vfxGoalSprites[1]){vfxGoalSprites[1].position.set(0,GH*.55,halfL+1);vfxGoalSprites[1].scale.set(gs,GH*1.7,1);}
+  if(vfxGoalLights[0])vfxGoalLights[0].position.set(0,12,-halfL+9);
+  if(vfxGoalLights[1])vfxGoalLights[1].position.set(0,12,halfL-9);
+  if(vfxCenterLight)vfxCenterLight.position.set(0,Math.max(34,H*.6),0);
+  if(vfxSheen){vfxSheen.scale.set(PW,PL,1);vfxSheen.position.set(0,.045,0);}
+  vfxPadPools.forEach(o=>{o.m.position.set(o.pad.x,.36,o.pad.z);const s=Math.max(4,o.pad.r*8.5);o.m.scale.set(s,s,1);});
+  const spots=[[-halfW*.78,26,-halfL*.72],[halfW*.78,26,-halfL*.72],[-halfW*.78,26,halfL*.72],[halfW*.78,26,halfL*.72],[-halfW*.9,22,0],[halfW*.9,22,0]];
+  vfxStadium.forEach((sp,i)=>{const q=spots[i];sp.position.set(q[0],q[1],q[2]);sp.scale.set(24,24,1);});
+  seedVfxParticles();
+}
+function recolorVfx(){
+  if(!vfxReady||!V2.flags.vfx)return;
+  const th=(typeof MAP_THEMES!=='undefined'&&MAP_THEMES[mapTheme])||{glass:0x9bdcff,sun:0xfff4e0};
+  vfxPadPools.forEach(o=>{const c=o.pad.col!=null?o.pad.col:th.padBig;o.mat.color.setHex(c);});
+  if(vfxSheen)vfxSheen.material.color.setHex(th.glass);
+  if(vfxDust)vfxDust.material.color.setHex(th.glass);
+  vfxStadium.forEach(sp=>sp.material.color.setHex(th.sun));
+  if(vfxCenterLight)vfxCenterLight.color.setHex(th.sun);
+}
+function applyVfxMaterials(){
+  if(!vfxReady||!envCube)return;
+  S.traverse(o=>{
+    if(!o.isMesh)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    mats.forEach(m=>{
+      if(!m||!m.isMeshPhongMaterial)return;
+      if(!vfxMatSet.has(m)){vfxMatSet.add(m);vfxMats.push({m,envMap:m.envMap||null,reflectivity:m.reflectivity,combine:m.combine});}
+      if(V2.flags.vfx){m.envMap=envCube;m.reflectivity=.34;m.combine=THREE.MixOperation;m.needsUpdate=true;}
+    });
+  });
+}
+function restoreVfxMaterials(){
+  vfxMats.forEach(o=>{const m=o.m;m.envMap=o.envMap;m.reflectivity=o.reflectivity;m.combine=o.combine;m.needsUpdate=true;});
+}
+function applyVfxRenderer(){
+  if(!vfxReady)return;
+  try{
+    if(V2.flags.vfx){R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.84;R.outputEncoding=THREE.LinearEncoding;}
+    else{R.toneMapping=THREE.NoToneMapping;R.toneMappingExposure=1;R.outputEncoding=THREE.LinearEncoding;}
+    R.setPixelRatio(Math.min(window.devicePixelRatio||1,V2.flags.quality?2:1));
+    R.shadowMap.type=THREE.PCFSoftShadowMap;
+    S.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m)m.needsUpdate=true})});
+  }catch(e){}
+}
+function applyVfxLights(){
+  if(!vfxReady)return;
+  try{
+    if(V2.flags.vfx){
+      hemi.intensity=.38;dl.intensity=.7;bl.intensity=.92;fill.intensity=.2;
+      if(vfxRimLight)vfxRimLight.intensity=.5;
+      if(vfxCenterLight)vfxCenterLight.intensity=.3;
+      vfxGoalLights.forEach(l=>{if(l)l.intensity=.75});
+    }else{
+      hemi.intensity=VFX_ORIG.hemi;dl.intensity=VFX_ORIG.dl;bl.intensity=VFX_ORIG.bl;fill.intensity=VFX_ORIG.fill;
+    }
+  }catch(e){}
+}
+function syncPickupHalos(){
+  if(!vfxReady||!glowTex)return;
+  pickups.forEach(p=>{
+    const has=p.g.children.find(c=>c.userData&&c.userData.vfxHalo);
+    if(V2.flags.vfx&&!has){const def=V2_POWERS[p.kind];const halo=vfxSprite(def.col,.32,1);halo.scale.set(7,7,1);halo.userData.vfxHalo=true;p.g.add(halo);}
+    else if(!V2.flags.vfx&&has){p.g.remove(has);}
+  });
+}
+function applyVfx(){
+  const on=!!V2.flags.vfx;
+  D.body.classList.toggle('vfx-on',on);
+  if(!vfxReady)return;
+  vfxGroup.visible=on;vfxLights.visible=on;
+  applyVfxRenderer();
+  if(on){applyVfxMaterials();layoutVfx();recolorVfx();}else{restoreVfxMaterials();}
+  applyVfxLights();
+  syncPickupHalos();
+}
+function vfxFrame(ts){
+  if(!V2.flags.vfx||!vfxReady)return;
+  const t=ts*.001;
+  vfxPadPools.forEach((o,i)=>{const s=Math.max(4,o.pad.r*8.5)*(1+Math.sin(t*2.3+i*.7)*.08);o.m.scale.set(s,s,1);o.mat.opacity=.26+.07*Math.sin(t*2+i);});
+  vfxGoalSprites.forEach((sp,i)=>{sp.material.opacity=.32+.06*Math.sin(t*2+i*1.7);});
+  if(vfxStars)vfxStars.rotation.y=t*.006;
+  if(vfxDust&&vfxDustVel){
+    const pos=vfxDust.geometry.attributes.position,arr=pos.array;
+    for(let i=0;i<arr.length/3;i++){
+      arr[i*3]+=vfxDustVel[i*3]*.016;arr[i*3+1]+=vfxDustVel[i*3+1]*.016;arr[i*3+2]+=vfxDustVel[i*3+2]*.016;
+      if(arr[i*3+1]>20){arr[i*3+1]=1;arr[i*3]=(Math.random()-.5)*PW*.9;arr[i*3+2]=(Math.random()-.5)*PL*.9;}
+      if(Math.abs(arr[i*3])>PW*.5)arr[i*3]*=-1;if(Math.abs(arr[i*3+2])>PL*.5)arr[i*3+2]*=-1;
+    }
+    pos.needsUpdate=true;
+  }
+  const ballVisible=B.m.visible&&st!=='menu'&&st!=='end';
+  if(vfxBallGlow){vfxBallGlow.visible=ballVisible;if(ballVisible){vfxBallGlow.position.set(B.x,B.y,B.z);const s=9+Math.sin(t*5)*1.2;vfxBallGlow.scale.set(s,s,1);vfxBallGlow.material.opacity=.26+.06*Math.sin(t*4);}}
+  const bspeed=Math.hypot(B.vx,B.vy,B.vz);
+  if(ballVisible&&st==='play'&&bspeed>10){vfxTrailHist.unshift([B.x,B.y,B.z]);if(vfxTrailHist.length>16)vfxTrailHist.pop();}else if(vfxTrailHist.length){vfxTrailHist.pop();}
+  vfxTrail.forEach((sp,i)=>{const h=vfxTrailHist[i*2];if(h&&ballVisible&&st==='play'){sp.visible=true;sp.position.set(h[0],h[1],h[2]);const sc=6-i*.55;sp.scale.set(sc,sc,1);sp.material.opacity=Math.max(0,(1-i/8)*.22*Math.min(1,bspeed/35));}else sp.visible=false;});
+  const pc=(st==='menu')?cars[0]:(cars[me]||cars[0]);
+  if(pc&&vfxPlayerGlow){
+    const col=(TRAILS[V2.trail]||TRAILS[0]).col;
+    vfxPlayerGlow.visible=true;vfxPlayerGlow.position.set(pc.x,.075,pc.z);vfxPlayerGlow.scale.set(8.5,11.5,1);vfxPlayerGlow.material.color.setHex(col);vfxPlayerGlow.material.opacity=.26+.06*Math.sin(t*3);
+    if(vfxPlayerAura){vfxPlayerAura.visible=true;vfxPlayerAura.position.set(pc.x,pc.y+1.6,pc.z);vfxPlayerAura.scale.set(7.5,7.5,1);vfxPlayerAura.material.color.setHex(col);vfxPlayerAura.material.opacity=.1+.03*Math.sin(t*3.4);}
+    if(vfxBoostGlow){const boosting=pc.bs&&pc.bo>0&&pc.dead<=0;vfxBoostGlow.visible=boosting;if(boosting){vfxBoostGlow.position.set(pc.x-Math.sin(pc.h)*4.2,pc.y+1.0,pc.z-Math.cos(pc.h)*4.2);vfxBoostGlow.scale.set(6.5,6.5,1);vfxBoostGlow.material.color.setHex(col);vfxBoostGlow.material.opacity=.5;}}
+    if(vfxRimLight){vfxRimLight.position.set(pc.x,pc.y+5,pc.z);vfxRimLight.color.setHex(col);}
+  }
+}
+
+/* ---------------------------------------------------------------- HUD (radar + speed) */
+function drawRadar(){
+  const cvs=$id('v2Radar');if(!cvs)return;
+  const active=V2.flags.radar&&(st==='play'||st==='kickoff'||st==='goal')&&!deckOpen;
+  cvs.classList.toggle('on',!!active);
+  if(!active)return;
+  const g=cvs.getContext('2d'),w=cvs.width,h=cvs.height;
+  g.clearRect(0,0,w,h);
+  const pad=16,rw=w-pad*2,rh=h-pad*2;
+  const mx=x=>pad+(x+PW/2)/PW*rw,my=z=>pad+(PL/2-z)/PL*rh;
+  // pitch
+  g.fillStyle='rgba(12,42,38,.6)';
+  g.strokeStyle='rgba(125,255,223,.34)';g.lineWidth=2.5;
+  g.beginPath();
+  if(g.roundRect)g.roundRect(pad,pad,rw,rh,12);else g.rect(pad,pad,rw,rh);
+  g.fill();g.stroke();
+  // grass stripes
+  g.save();g.beginPath();if(g.roundRect)g.roundRect(pad,pad,rw,rh,12);else g.rect(pad,pad,rw,rh);g.clip();
+  for(let i=0;i<6;i++){if(i%2===0){g.fillStyle='rgba(125,255,223,.035)';g.fillRect(pad,pad+i*rh/6,rw,rh/6)}}
+  g.restore();
+  // markings
+  g.strokeStyle='rgba(190,255,240,.28)';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(pad,pad+rh/2);g.lineTo(pad+rw,pad+rh/2);g.stroke();
+  g.beginPath();g.arc(w/2,h/2,Math.min(rw,rh)*.14,0,Math.PI*2);g.stroke();
+  // goals
+  const goalW=Math.max(24,rw*(PGW/PW));
+  g.lineWidth=5;g.lineCap='round';
+  g.strokeStyle='rgba(255,138,31,.85)';g.beginPath();g.moveTo(w/2-goalW/2,pad);g.lineTo(w/2+goalW/2,pad);g.stroke();
+  g.strokeStyle='rgba(79,168,255,.85)';g.beginPath();g.moveTo(w/2-goalW/2,pad+rh);g.lineTo(w/2+goalW/2,pad+rh);g.stroke();
+  // pickups
+  if(rumbleOn){
+    pickups.forEach(p=>{
+      const x=mx(p.x),y=my(p.z),c='#'+V2_POWERS[p.kind].col.toString(16).padStart(6,'0');
+      g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle=c;g.globalAlpha=.95;g.fillRect(-4.5,-4.5,9,9);g.restore();
+    });
+  }
+  // cars
+  for(let i=0;i<cars.length;i++){
+    const c=cars[i];if(c.dead>0)continue;
+    if(i===me)continue;
+    g.beginPath();g.arc(mx(c.x),my(c.z),MODE===50?2.3:3.1,0,Math.PI*2);
+    g.fillStyle=c.team?'rgba(255,150,70,.86)':'rgba(96,178,255,.86)';g.fill();
+  }
+  // ball
+  if(!DM){
+    const bx=mx(B.x),by=my(B.z);
+    g.beginPath();g.arc(bx,by,7.5,0,Math.PI*2);g.fillStyle='rgba(190,255,220,.18)';g.fill();
+    g.beginPath();g.arc(bx,by,4.2,0,Math.PI*2);g.fillStyle='#f4fff7';g.fill();
+  }
+  // player arrow
+  const p=cars[me];
+  if(p&&p.dead<=0){
+    const x=mx(p.x),y=my(p.z),fx2=Math.sin(p.h),fy2=-Math.cos(p.h),sx=-fy2,sy=fx2;
+    g.save();g.shadowColor='#7dffdf';g.shadowBlur=12;
+    g.beginPath();g.moveTo(x+fx2*11,y+fy2*11);g.lineTo(x-fx2*6+sx*6.5,y-fy2*6+sy*6.5);g.lineTo(x-fx2*2.5,y-fy2*2.5);g.lineTo(x-fx2*6-sx*6.5,y-fy2*6-sy*6.5);g.closePath();
+    g.fillStyle= touchUI()? '#ff8be4':'#9dffdf';g.fill();
+    g.lineWidth=2;g.strokeStyle='rgba(4,14,24,.85)';g.stroke();g.restore();
+  }
+  // corner tag
+  g.font='900 17px system-ui,sans-serif';g.fillStyle='rgba(125,255,223,.72)';g.textAlign='left';g.textBaseline='top';
+  g.fillText(rumbleOn?'RUMBLE':DM?'50V50':'SOCCAR',pad+4,pad+4);
+}
+function updateSpeedHud(){
+  const el=$id('v2Speed');if(!el)return;
+  const active=['play','kickoff','goal'].includes(st)&&cars[me]&&!deckOpen;
+  el.classList.toggle('on',!!active);
+  if(!active)return;
+  const p=cars[me];
+  const kmh=Math.round(Math.hypot(p.vx,p.vz)*3.25);
+  const v=$id('v2SpeedVal');if(v)v.textContent=kmh;
+  const t=$id('v2SpeedTitle');if(t)t.textContent=TITLES[V2.title]?TITLES[V2.title].n:'ROOKIE';
+}
+function hudLoop(){
+  requestAnimationFrame(hudLoop);
+  try{D.body.classList.toggle('v2-paused',!!(pz||npzOpen||netPauseOpen))}catch(e){}
+  try{drawRadar()}catch(e){}
+  try{updateSpeedHud()}catch(e){}
+  try{updateFxIdle()}catch(e){}
+  const now=performance.now();
+  if(now-passTickAt>10000){passTickAt=now;try{if(typeof passWeek!=='undefined'&&passWeek!==currentPassWeek()){try{renderPass()}catch(e){}}}catch(e){}}
+  try{vfxFrame(now)}catch(e){}
+}
+let passTickAt=0;
+let netPauseOpen=false;
+try{const oldNP=netPause;netPause=function(v){netPauseOpen=!!v;try{return oldNP(v)}catch(e){}}}catch(e){}
+
+/* ---------------------------------------------------------------- init */
+  // Keep touch controls active whenever the page is in touch mode.
+  try{
+    const baseRefreshControls=refreshMobileControls;
+    refreshMobileControls=function(){
+      const r=baseRefreshControls();
+      if(touchUI()){
+        const active=['play','kickoff','goal'].includes(st)&&!pz&&!npzOpen;
+        mobileControls.classList.toggle('active',active);
+      }
+      return r;
+    };
+  }catch(e){}
+function initTouch(){
+  if(!isTouch())return;
+  D.body.classList.add('touch-device');
+  if((V2.touchVer|0)<2||localStorage.getItem('sodl_touch2')!=='1'){
+    try{touchDpad=false;applyTouchPrefs();touchTipSeen=true;sv()}catch(e){}
+    V2.touchVer=2;saveV2();
+    try{localStorage.setItem('sodl_touch2','1')}catch(e){}
+  }
+  const jb=D.querySelector('#mobileControls .touch-jump');
+  if(jb){const s=jb.querySelector('span');if(s)s.innerHTML='JUMP<small>TAP · AGAIN = FLIP</small>'}
+  const bb=D.querySelector('#mobileControls .touch-boost');
+  if(bb){const s=bb.querySelector('span');if(s)s.innerHTML='BOOST<small>HOLD</small>'}
+}
+
+function init(){
+  loadV2();
+  buildDom();
+  bindDeckEvents();
+  const hc=$id('v2HelpClose');if(hc)hc.onclick=closeQuickHelp;
+  const qh=$id('v2QuickHelp');if(qh)qh.addEventListener('click',e=>{if(e.target===qh)closeQuickHelp()});
+  const hb=$id('v2CoachHelp');if(hb)hb.onclick=openQuickHelp;
+  const dk=$id('v2Drill');
+  if(dk)dk.addEventListener('click',e=>{
+    if(e.target.closest('#drillClose')){leaveDrill();return}
+    if(e.target.closest('#drillPlay')){leaveDrill();v2StartMatch(1,false);return}
+    if(e.target.closest('#drillDeck')){leaveDrill();openDeck('academy');return}
+  });
+  // Modal keyboard guard: game keys must not leak while the Ops Deck or help is open.
+  window.addEventListener('keydown',e=>{
+    if(!(deckOpen||helpOpen))return;
+    if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(helpOpen)closeQuickHelp();else closeDeck();return}
+    e.stopImmediatePropagation();
+  },true);
+  window.addEventListener('keyup',e=>{if(deckOpen||helpOpen)e.stopImmediatePropagation()},true);
+  initPickupGeo();
+  try{vfxInit()}catch(e){console.warn('2.0 Visuals init:',e)}
+  installHooks();
+  initTouch();
+  updateWallet();applyTrails();
+  try{applyVfx()}catch(e){console.warn('2.0 Visuals:',e)}
+  requestAnimationFrame(hudLoop);
+  console.log('Sod League 2.0 · Turf Storm loaded (local-only features)');
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body></html>
